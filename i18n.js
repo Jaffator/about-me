@@ -15,7 +15,7 @@
     "nav.exp": "Experience",
     "nav.contact": "Contact",
     "hero.lede":
-      'Fullstack developer focused on <span class="acc">production&nbsp;AI</span>. I build applications from database design to UI and integrate well-tested agents into them.',
+      'Fullstack developer focused on <span class="acc">production&nbsp;AI</span> and <span class="acc">data&nbsp;automation</span>. I build applications from database design to UI, data pipelines and well-tested AI&nbsp;agents.',
     "hero.mail": "Send an email",
 
     // 01 O mně
@@ -23,8 +23,8 @@
     "about.txt": `
       <p>I have more than 9&nbsp;years of experience developing production software in automotive R&amp;D – software that
         ran on <strong>100+ stations</strong>, where reliability came first. I built control and test software with
-        dashboards used by dozens of other people. I'm at home across the whole stack, from database design through the
-        backend to the user interface.</p>
+        dashboards used by dozens of other people. I automated measurements and the processing of gigabytes of measured
+        data, and cut calibration time from days to hours.</p>
       <p>I'm expanding my scope to <strong>production AI agents and RAG systems</strong> that I can test thoroughly: setting
         up evaluations and covering edge cases so they can be relied on in real-world operation.</p>
       <p>How I can help your team or project: I'll build a reliable backend and frontend, from database design all the way

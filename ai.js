@@ -15,7 +15,7 @@
     const PIPE = [
       ["PDF", L("4,5&nbsp;GB", "4.5&nbsp;GB"), L("Servisní manuály výrobců. Katalogy náhradních dílů do indexu nejdou.", "Manufacturers' service manuals. Spare parts catalogs are left out of the index."),
         L(["1&nbsp;148 souborů", "36&nbsp;923 stran", "10 značek"], ["1,148 files", "36,923 pages", "10 brands"])],
-      ["Docling", "58&nbsp;MB", L("PDF převedené na Markdown i&nbsp;s&nbsp;tabulkami. Značky stran zůstávají kvůli citacím.", "PDFs converted to Markdown, tables included. Page markers stay in for citations."),
+      ["Docling", L("58&nbsp;MB <span>textu</span>", "58&nbsp;MB <span>of text</span>"), L("PDF převedené na Markdown i&nbsp;s&nbsp;tabulkami. Značky stran zůstávají kvůli citacím.", "PDFs converted to Markdown, tables included. Page markers stay in for citations."),
         ["TableFormer FAST", L("OCR vypnuté", "OCR off"), "accelerator AUTO"]],
       ["Metadata", L("1&nbsp;148&nbsp;JSON", "1,148&nbsp;JSON"), L("LLM vytáhne značku, modely, typ dílu a&nbsp;rozsah ročníků.", "An LLM extracts the brand, models, part type and model year range."),
         ["gpt-6-luna", L("Zod schéma", "Zod schema"), L("8 souběžně", "8 in parallel")]],
@@ -143,7 +143,13 @@
       });
     };
     // vysoká karta (mobil) se nejdřív dočte a teprve pak ji překryje další
-    const fit = () => tiles.forEach((t) => t.style.setProperty("--top", Math.min(84, innerHeight - t.offsetHeight - 16) + "px"));
+    // drop: o kolik musí čekající karta klesnout, aby i se stínem zmizela pod okrajem vysokého okna
+    const track = root.querySelector(".aix__track");
+    let drop = 0;
+    const fit = () => {
+      drop = innerHeight - track.offsetTop + 80;
+      tiles.forEach((t) => t.style.setProperty("--top", Math.min(84, innerHeight - t.offsetHeight - 16) + "px"));
+    };
 
     const deck = (dt) => {
       const r = root.getBoundingClientRect(), goal = clamp(-r.top / (r.height - innerHeight)) * LEN;
@@ -155,7 +161,7 @@
       tiles.forEach((t, i) => {
         const q = p - i, up = clamp(-q), back = clamp(q, 0, 3);
         t.style.transform = q < 0
-          ? `translate3d(0, ${(up * 108).toFixed(3)}%, 0) rotateX(${(-up * 9).toFixed(3)}deg) scale(${(1 - up * 0.03).toFixed(4)})`
+          ? `translate3d(0, calc(${up.toFixed(5)} * max(108%, ${drop}px)), 0) rotateX(${(-up * 9).toFixed(3)}deg) scale(${(1 - up * 0.03).toFixed(4)})`
           : `translate3d(0, ${(-back * 9).toFixed(2)}px, 0) scale(${(1 - back * 0.035).toFixed(4)})`;
         t.style.setProperty("--shade", clamp(back * 0.4, 0, 0.75).toFixed(3));
         t.classList.toggle("is-under", q >= 0.995);   // zcela zakrytou kartu nevykreslovat
@@ -179,7 +185,7 @@
       requestAnimationFrame(loop);
     };
 
-    setMode();
+    setMode(); fit();
     [reduceMq, deckMq].forEach((m) => m.addEventListener("change", setMode, { signal }));
     const ro = new ResizeObserver(fit); tiles.forEach((t) => ro.observe(t)); addEventListener("resize", fit, { signal });
     const io = new IntersectionObserver((es) => {
