@@ -25,6 +25,9 @@
         ran on <strong>100+ stations</strong>, where reliability came first. I built control and test software with
         dashboards used by dozens of other people. I automated measurements and the processing of gigabytes of measured
         data, and cut calibration time from days to hours.</p>
+      <p>I have an <strong>R&amp;D mindset</strong>. In automotive I didn't just build the software, I also
+        <strong>analyzed and evaluated</strong> the measured data. I'm used to working with uncertainty, testing
+        assumptions and basing decisions on data.</p>
       <p>I'm expanding my scope to <strong>production AI agents and RAG systems</strong> that I can test thoroughly: setting
         up evaluations and covering edge cases so they can be relied on in real-world operation.</p>
       <p>How I can help your team or project: I'll build a reliable backend and frontend, from database design all the way
