@@ -19,6 +19,7 @@
     <link rel="preload" as="image" href="assets/portrait.webp" />
     <link rel="stylesheet" href="styles.css?v=12" />
     <link rel="stylesheet" href="mix.css?v=86" />
+    <link rel="stylesheet" href="ai.css?v=1" />
     <!-- jazyk ještě před vykreslením: ?lang= > uložená volba > jazyk prohlížeče (cs/sk => čeština, jinak angličtina).
          Anglickou verzi skryje, dokud i18n.js nepřepíše texty (pojistka: nejpozději po 1,5 s se ukáže i tak). -->
     <script>
@@ -486,6 +487,9 @@
             </button>
           </figure>
         </article>
+
+        <!-- karty o AI v BikeChecku, obsah skládá ai.js -->
+        <div class="aix" id="bikecheck-ai"></div>
 
         <article class="pr pr--flip">
           <div class="pr__txt">
@@ -2170,5 +2174,6 @@
     <script src="main.js?v=12" defer></script>
     <script src="gallery.js?v=3" defer></script>
     <script src="mix.js?v=24" defer></script>
+    <script src="ai.js?v=1" defer></script>
   </body>
 </html>
