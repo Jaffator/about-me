@@ -44,7 +44,8 @@
         <strong>cyclists</strong> who want to know what needs doing and when, for <strong>bike shops</strong> that need
         an overview of the work they have done, and for <strong>racing organizations</strong> that look after several
         bikes at once.</p>
-      <p>Rides from Strava are automatically counted toward component wear, based on both distance and route profile.
+      <p>Rides are logged automatically through a <strong>Strava</strong> connection, with Garmin on the way. Each ride
+        counts toward component wear, based not only on distance but also on the <strong>route profile</strong>.
         It comes with 84 built-in service tasks, so logging a service takes just a few clicks, and the finished service
         report can be shared with a link.</p>
       <p>It includes an <strong>AI assistant</strong> that answers in the context of the service history, the mounted
