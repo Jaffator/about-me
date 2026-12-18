@@ -30,8 +30,8 @@
         assumptions and basing decisions on data.</p>
       <p>I'm expanding my scope to <strong>production AI agents and RAG systems</strong> that I can test thoroughly: setting
         up evaluations and covering edge cases so they can be relied on in real-world operation.</p>
-      <p>How I can help your team or project: I'll build a reliable backend and frontend, from database design all the way
-        to the UI. I can safely integrate production AI agents into new and existing products, including evaluations that
+      <p>How I can help your team or project: <strong>automation and data analysis</strong>, and a reliable backend and
+        frontend, from database design all the way to the UI. I can safely integrate production AI agents into new and existing products, including evaluations that
         keep output quality in check.</p>
       <p>IT is about constant change, learning and finding the right path – and that's exactly what I enjoy about it.
         Building with AI is the new standard, and I actively base my everyday work on it. I'm a positive person and work
