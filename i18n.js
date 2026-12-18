@@ -39,8 +39,17 @@
     "proj.h": '<span class="sec__n mono">02</span>Projects',
     "bc.kind": "Current project",
     "bc.since": "since 2026",
-    "bc.lede":
-      "Everything about your bike in one place. An app for cyclists: bikes, components and service history, bike setup, service report generation, and profile sharing – publicly or within the app. Rides from Strava are automatically counted toward component wear, based not only on distance but also on the route profile. The app keeps track of wear for you. It comes with 84 built-in service tasks, so logging a new service takes just a few clicks. It includes an <strong>AI assistant</strong> that knows the user's bikes, their components and service history, so it can give advice tailored to the exact setup.",
+    "bc.lede": `
+      <p>BikeCheck keeps everything about a bike in one place: components, service history and setup. It is for
+        <strong>cyclists</strong> who want to know what needs doing and when, for <strong>bike shops</strong> that need
+        an overview of the work they have done, and for <strong>racing organizations</strong> that look after several
+        bikes at once.</p>
+      <p>Rides from Strava are automatically counted toward component wear, based on both distance and route profile.
+        It comes with 84 built-in service tasks, so logging a service takes just a few clicks, and the finished service
+        report can be shared with a link.</p>
+      <p>It includes an <strong>AI assistant</strong> that answers in the context of the service history, the mounted
+        components and the manufacturers' service manuals. It sees the context of the whole app and helps you find a
+        service procedure, sell a bike or choose an upgrade.</p>`,
     "bc.list": `
       <li>Backend in NestJS (TypeScript), Prisma and PostgreSQL – REST API</li>
       <li>Desktop and mobile frontend in React, Android via Capacitor on Google Play, CI/CD with GitHub Actions</li>

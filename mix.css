@@ -396,6 +396,8 @@ html::-webkit-scrollbar { display: none; }
 .pr__sub { display: block; margin-top: 12px; font-family: "Geist", sans-serif; font-stretch: 100%; font-variation-settings: normal; font-weight: 500; font-size: 20px; text-transform: none; color: var(--muted); }
 .pr__lede { margin: 0; font-size: 18px; line-height: 1.6; color: #c9c9c4; }
 .pr__lede strong { color: #fff; font-weight: 600; }
+.pr__lede p { margin: 0 0 .9em; }
+.pr__lede p:last-child { margin-bottom: 0; }
 .pr__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .pr__list li { display: flex; gap: 14px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.55; color: var(--fg); }
 .pr__list li::before { content: ""; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); transform: translateY(-3px); }

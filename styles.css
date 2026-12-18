@@ -43,6 +43,7 @@ strong { color: var(--fg); font-weight: 500; }
 .mono { font-family: var(--mono); }
 .acc { color: var(--accent); }
 ::selection { background: var(--accent); color: var(--accent-ink); }
+* { -webkit-tap-highlight-color: transparent; }   /* bez modrého záblesku po ťuknutí na mobilu */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 50; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 6px; }
 .skip:focus { left: 8px; }
