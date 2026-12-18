@@ -15,7 +15,7 @@
     "nav.exp": "Experience",
     "nav.contact": "Contact",
     "hero.lede":
-      'Fullstack developer focused on <span class="acc">production&nbsp;AI</span> and <span class="acc">data&nbsp;automation</span>. I build applications from database design to UI, data pipelines and well-tested AI&nbsp;agents.',
+      'Developer focused on <span class="acc">production&nbsp;AI</span> and <span class="acc">data&nbsp;automation</span>. I build applications from database design to UI, data pipelines and well-tested AI&nbsp;agents.',
     "hero.mail": "Send an email",
 
     // 01 O mně
