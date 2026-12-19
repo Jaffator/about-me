@@ -441,6 +441,9 @@ html::-webkit-scrollbar { display: none; }
   .pr__txt, .pr__stage { flex: none; width: 100%; }
   .pr__txt { max-width: 560px; }
 }
+@media (max-width: 420px) {
+  .pr__h { font-size: min(32px, calc((100vw - 2 * var(--gutter)) / 11.4)); }   /* nejdelší slovo „ZABEZPEČOVACÍ“ měří 11,25 em */
+}
 
 /* telefon: kovový rám, černý bezel, punch-hole kamera, tlačítka na boku, odlesk na skle */
 .pr__dev {
