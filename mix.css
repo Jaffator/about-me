@@ -235,12 +235,20 @@ html::-webkit-scrollbar { display: none; }
 
 .i--down { --i: url(https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/bold/arrow-down-bold.svg); }
 
-/* O mně: odstavce v jednom sloupci, čitelná šířka řádku */
-.me { margin-top: clamp(48px, 8vh, 88px); }
-.me__txt p { margin: 0 0 20px; max-width: 64ch; font-size: 17px; line-height: 1.65; }
-.me__txt p:last-child { margin-bottom: 0; }
+/* O mně: vlevo odstavce s nadpisy, vpravo kresba, která při čtení zůstává na místě (about.js) */
+.me { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(40px, 7vw, 110px); align-items: start; margin-top: clamp(40px, 6vh, 72px); }
+.me__txt article + article { margin-top: 52px; }
+.me__txt h3 { margin: 0 0 12px; color: var(--fg); font-size: clamp(24px, 2.3vw, 32px); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
+.me__txt p { margin: 0; max-width: 60ch; font-size: 17px; line-height: 1.65; }
 .me__txt strong { font-weight: 600; }
-
+.me__pic { position: sticky; top: max(84px, calc(50vh - 200px)); }
+.me__pic canvas { display: block; width: 100%; aspect-ratio: 1; }
+@media (max-width: 760px) {
+  .me { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .me__pic { order: -1; top: 79px; z-index: 1; padding: 8px 0; background: #ededea; }   /* kresba drží pod lištou, text jede pod ní */
+  .me__pic canvas { height: 210px; aspect-ratio: auto; }
+  .me__txt article + article { margin-top: 40px; }
+}
 
 /* Praxe: vodorovná časová osa, tečka na lince; současnost v limetce */
 .tl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(16px, 2.4vw, 36px); }

@@ -18,8 +18,8 @@
     />
     <link rel="preload" as="image" href="assets/portrait.webp" />
     <link rel="stylesheet" href="styles.css?v=12" />
-    <link rel="stylesheet" href="mix.css?v=87" />
-    <link rel="stylesheet" href="ai.css?v=2" />
+    <link rel="stylesheet" href="mix.css?v=88" />
+    <link rel="stylesheet" href="ai.css?v=3" />
     <!-- jazyk ještě před vykreslením: ?lang= > uložená volba > jazyk prohlížeče (cs/sk => čeština, jinak angličtina).
          Anglickou verzi skryje, dokud i18n.js nepřepíše texty (pojistka: nejpozději po 1,5 s se ukáže i tak). -->
     <script>
@@ -306,15 +306,16 @@
         </div>
       </div>
 
-      <!-- 01 · O mně: jediný světlý blok; krátké odstavce a druhá fotka.
-         Texty jsou zatím návrh, doplní se. -->
+      <!-- 01 · O mně: jediný světlý blok; text po odstavcích s nadpisy, vedle pohyblivá kresba. -->
       <section id="o-mne" class="sec sec--stack sec--paper" aria-labelledby="h-o-mne">
         <h2 id="h-o-mne" class="sec__h" data-i18n="about.h">
           <span class="sec__n mono">01</span>O mně
         </h2>
         <div class="me">
           <div class="me__txt" data-i18n="about.txt">
-            <p>
+            <article>
+              <h3>9+&nbsp;let v&nbsp;automotive R&amp;D</h3>
+              <p>
               Mám víc než 9&nbsp;let praxe ve vývoji produkčního softwaru v&nbsp;automotive R&amp;D,
               který běžel na
               <strong>100+ stanicích</strong> a&nbsp;kde spolehlivost byla na prvním místě. Vyvíjel
@@ -322,22 +323,34 @@
               Automatizoval jsem měření i&nbsp;zpracování gigabajtů naměřených dat a&nbsp;kalibrace
               zkrátil ze dnů na hodiny.
             </p>
-            <p>
+            </article>
+            <article>
+              <h3>R&amp;D mindset</h3>
+              <p>
               Mám <strong>R&amp;D mindset</strong>. V&nbsp;automotive jsem software nejen vyvíjel, ale naměřená
               data také <strong>analyzoval a&nbsp;vyhodnocoval</strong>. Jsem zvyklý pracovat
               s&nbsp;nejistotou, ověřovat předpoklady a&nbsp;opírat rozhodnutí o&nbsp;data.
             </p>
-            <p>
+            </article>
+            <article>
+              <h3>AI&nbsp;agenti a&nbsp;RAG</h3>
+              <p>
               Svůj záběr rozšiřuji o&nbsp;<strong>produkční AI agenty a&nbsp;RAG systémy</strong>,
               které dokážu důkladně otestovat, nastavit evaluace a&nbsp;ohlídat okrajové stavy, aby
               se na ně dalo spolehnout i&nbsp;v&nbsp;reálném provozu.
             </p>
-            <p>
+            </article>
+            <article>
+              <h3>S&nbsp;čím pomůžu</h3>
+              <p>
               S čím mohu týmu nebo projektu pomoci: <strong>automatizace a&nbsp;analýza
               dat</strong>, spolehlivý backend i&nbsp;frontend aplikace od návrhu databáze až po UI. Do existujících i nových produktů dokážu bezpečně
               integrovat produkční AI agenty včetně evaluací, které ohlídají kvalitu výstupů.
             </p>
-            <p>
+            </article>
+            <article>
+              <h3>Co mě baví</h3>
+              <p>
               Svět IT je o&nbsp;neustálém vývoji, učení se a&nbsp;hledání správných cest –
               a&nbsp;přesně to mě na něm baví. Vývoj s&nbsp;AI je dnes novým standardem a&nbsp;já na
               něm aktivně stavím svou každodenní práci. Jsem pozitivní člověk a&nbsp;nejlépe se mi
@@ -345,7 +358,10 @@
               věci posouvám dopředu, učím se od ostatních a&nbsp;předávám dál to, co jsem sám
               nasbíral v&nbsp;praxi.
             </p>
+            </article>
           </div>
+          <!-- kresba k právě čtenému odstavci (about.js) -->
+          <div class="me__pic" aria-hidden="true"><canvas></canvas></div>
         </div>
       </section>
 
@@ -398,7 +414,7 @@
               <li>V&nbsp;produkci s&nbsp;prvními uživateli</li>
             </ul>
             <p class="pr__stack mono">
-              NestJS · PostgreSQL · Prisma · Redis · BullMQ · React · Capacitor · Agents AI SDK ·
+              NestJS · PostgreSQL · Prisma · Redis · BullMQ · React · Capacitor · LangChain · LangGraph ·
               RAG
             </p>
             <div class="pr__btns">
@@ -1982,6 +1998,15 @@
                 <b
                   class="ic"
                   style="
+                    --i: url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/capacitor.svg);
+                  "
+                ></b
+                >Capacitor
+              </li>
+              <li>
+                <b
+                  class="ic"
+                  style="
                     --i: url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/langchain.svg);
                   "
                 ></b
@@ -1991,26 +2016,33 @@
                 <b
                   class="ic"
                   style="
-                    --i: url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/vercel.svg);
+                    --i: url(https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/langgraph.svg);
                   "
                 ></b
-                >AI SDK
+                >LangGraph
               </li>
               <li>
                 <b
                   class="ic"
                   style="
-                    --i: url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/capacitor.svg);
+                    --i: url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/langchain.svg);
                   "
                 ></b
-                >Capacitor
+                >LangSmith
               </li>
               <li>
                 <b
                   class="ic"
-                  style="--i: url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/git.svg)"
+                  style="--i: url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/labview.svg)"
                 ></b
-                >GitHub Actions CI/CD
+                >LabVIEW
+              </li>
+              <li>
+                <b
+                  class="ic"
+                  style="--i: url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/githubactions.svg)"
+                ></b
+                >GitHub Actions
               </li>
             </ul>
           </div>
@@ -2033,7 +2065,7 @@
             ></span>
             <h3 data-i18n="hob.bike.h">Cyklistika</h3>
             <p data-i18n="hob.bike">
-              Enduro i gravel. Kolo si servisuji sám, odtud nápad na BikeCheck.
+              Enduro i&nbsp;gravel. Baví mě rychlost na silnici i&nbsp;sjezdy v&nbsp;terénu.
             </p>
           </li>
           <li>
@@ -2045,7 +2077,7 @@
               aria-hidden="true"
             ></span>
             <h3 data-i18n="hob.alp.h">Alpinismus</h3>
-            <p data-i18n="hob.alp">Hory v létě i v zimě.</p>
+            <p data-i18n="hob.alp">Svobodný pohyb v&nbsp;horách v&nbsp;létě i&nbsp;v&nbsp;zimě.</p>
           </li>
           <li>
             <span
@@ -2056,7 +2088,7 @@
               aria-hidden="true"
             ></span>
             <h3 data-i18n="hob.shop.h">Dílna</h3>
-            <p data-i18n="hob.shop">Baví mě tvořit věci rukama.</p>
+            <p data-i18n="hob.shop">Radši něco vymyslím a&nbsp;vytvořím, než abych to koupil. Baví mě tvořit věci rukama.</p>
           </li>
         </ul>
       </section>
@@ -2177,10 +2209,11 @@
       ></div>
     </dialog>
 
-    <script src="i18n.js?v=8" defer></script>
+    <script src="i18n.js?v=9" defer></script>
     <script src="main.js?v=12" defer></script>
     <script src="gallery.js?v=3" defer></script>
     <script src="mix.js?v=24" defer></script>
-    <script src="ai.js?v=2" defer></script>
+    <script src="about.js?v=1" defer></script>
+    <script src="ai.js?v=3" defer></script>
   </body>
 </html>

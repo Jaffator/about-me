@@ -67,21 +67,19 @@
         <tbody>${RANKS.map(([q, ...r]) => `<tr><th scope="row">${q}</th>${r.map(cell).join("")}</tr>`).join("")}</tbody>
         <tfoot>${[["hit@6", HIT], ["MRR", MRR]].map(([n, d]) => `<tr><th scope="row">${n}</th>${d.map((y) => `<td>${num(y, 2)}</td>`).join("")}</tr>`).join("")}</tfoot></table></div>`;
 
-    // výběr modelu: jednotlivé běhy (1 = prošel)
-    const CASES = L(
-      ["vidlice 170&nbsp;mm", "šířka pláště", "lehčí kola", "kazeta XG-1275", "vidlice Author", "Lyrik 170&nbsp;mm"],
-      ["170&nbsp;mm fork", "tire width", "lighter wheels", "XG-1275 cassette", "Author fork", "Lyrik 170&nbsp;mm"],
-    );
+    // výběr modelu: 39 otázek nad manuály, běh 19. 12. 2026 (1 = správná odpověď, pořadí otázek je u obou stejné)
     const MODELS = [
-      ["gpt-6.1-terra", L("výchozí agent", "original agent"), "111 111 111 010 111 111", "$1 / $5"],
-      ["gpt-6-luna", L("stejný commit", "same commit"), "111 111 110 111 111 111", L("$0,10 / $0,50", "$0.10 / $0.50")],
-      ["gpt-6-luna", L("po úpravách agenta", "after agent changes"), "111 111 111 111 111 111", L("$0,10 / $0,50", "$0.10 / $0.50")],
+      [L("Větší model", "Larger model"), "gpt-6.1-terra", "111111011111111111000111111100111110111", L("výchozí cena", "base price"), "$1 / $5"],
+      [L("Menší model", "Smaller model"), "gpt-6-luna", "111111111111111111100111111110111100111", L("10× levnější", "10× cheaper"), L("$0,10 / $0,50", "$0.10 / $0.50")],
     ];
-    const runs = (x) => {
-      const ok = [...x].filter((y) => y === "1").length;
-      return `<td><span class="runs" role="img" aria-label="${L(`${ok} ze 3 běhů`, `${ok} of 3 runs`)}">${[...x].map((y) => `<i class="${y === "1" ? "ok" : "no"}"></i>`).join("")}</span></td>`;
+    const model = ([name, id, r, price, per], i) => {
+      const ok = r.replace(/[^1]/g, "").length;
+      return `<li class="${i === MODELS.length - 1 ? "is-best" : ""}">
+        <div class="mc__n"><b>${name}</b><code>${id}</code></div>
+        <div class="mc__r" aria-hidden="true">${[...r].map((y) => `<i class="${y === "1" ? "" : "no"}"></i>`).join("")}</div>
+        <div class="mc__v"><strong>${ok} ${L("z", "of")}&nbsp;${r.length}</strong><small>${L("správných odpovědí", "correct answers")}</small></div>
+        <div class="mc__v"><strong>${price}</strong><small>${per} ${L("za 1M tokenů", "per 1M tokens")}</small></div></li>`;
     };
-    const model = ([m, note, r, price], i) => `<tr class="${i === MODELS.length - 1 ? "is-best" : ""}"><th scope="row">${m}<small>${note}</small></th>${r.split(" ").map(runs).join("")}<td><b>${r.replace(/[^1]/g, "").length}</b> ${L("z", "of")}&nbsp;18</td><td>${price}</td></tr>`;
 
     // [záložka, nadpis, obsah]
     return [
@@ -112,15 +110,14 @@
           <div><dt>${L("Produkce, 33&nbsp;otázek, více značek", "Production, 33&nbsp;questions, several brands")}</dt><dd>hit@6 <b>${num(0.85, 2)}</b>, MRR <b>${num(0.69, 2)}</b></dd></div>
           <div><dt>${L("Správné odpovědi v&nbsp;produkci", "Correct answers in production")}</dt><dd><b>33</b> ${L("z", "of")}&nbsp;39</dd></div>
         </dl>`],
-      [L("Výběr modelu", "Model choice"), L("Výběr modelu podle evalu", "Choosing a model by evals"), `
-        <p class="t__in">${L("Agent compatibility, 6&nbsp;případů po 3&nbsp;bězích, webové hledání přehrávané z&nbsp;nahrávek. Menší model vyšel lépe za desetinu ceny.", "The compatibility agent, 6&nbsp;cases with 3&nbsp;runs each, web search replayed from recordings. The smaller model did better at a tenth of the price.")}</p>
-        <div class="mx2" tabindex="0" role="region" aria-label="${L("Výsledky modelů po případech", "Model results by case")}"><table>
-          <thead><tr><th scope="col">Model</th>${CASES.map((c) => `<th scope="col">${c}</th>`).join("")}<th scope="col">${L("Prošlo", "Passed")}</th><th scope="col">${L("1M tokenů<br>vstup / výstup", "1M tokens<br>input / output")}</th></tr></thead>
-          <tbody>${MODELS.map(model).join("")}</tbody></table></div>
-        <dl class="mx2__why">
-          <div><dt>${L("Proč terra dvakrát selhala", "Why terra failed twice")}</dt><dd>${L("U&nbsp;kazety SRAM XG-1275 neověřila standard ořechu (freehub), na kterém kompatibilita stojí.", "For the SRAM XG-1275 cassette it didn't verify the freehub standard, which compatibility depends on.")}</dd></div>
-          <div><dt>${L("Proč luna jednou selhala", "Why luna failed once")}</dt><dd>${L("U&nbsp;lehčích kol navrhla jediný díl, eval chce aspoň dva. Po úpravách agenta prošla všude.", "For the lighter wheels it suggested a single part, while the eval wants at least two. After the agent changes it passed everywhere.")}</dd></div>
-        </dl>`],
+      [L("Výběr modelu", "Model choice"), L("Větší model nemusí být lepší", "A larger model isn't always better"), `
+        <p class="t__in">${L("Oba modely odpovídaly na stejných 39&nbsp;otázek nad technickou dokumentací. Menší obstál stejně dobře a&nbsp;stojí desetinu.", "Both models answered the same 39&nbsp;questions over technical documentation. The smaller one did just as well at a tenth of the price.")}</p>
+        <ul class="mc">${MODELS.map(model).join("")}</ul>
+        <ol class="mc__how">
+          <li><b>${L("Stejné podmínky", "Same conditions")}</b><p>${L("Stejný agent, stejné otázky i&nbsp;data. Odpovědi se porovnávají se správným řešením.", "Same agent, same questions and data. Answers are compared with the correct solution.")}</p></li>
+          <li><b>${L("Výsledek i&nbsp;cena", "Result and price")}</b><p>${L("Vybírám nejlevnější model, který úlohu spolehlivě zvládne.", "I pick the cheapest model that handles the task reliably.")}</p></li>
+          <li><b>${L("Každý agent zvlášť", "Each agent separately")}</b><p>${L("V&nbsp;aplikaci dnes běží 6 ze 7&nbsp;agentů na menším modelu.", "In the app, 6 of the 7&nbsp;agents currently run on the smaller model.")}</p></li>
+        </ol>`],
     ];
   };
 

@@ -21,22 +21,22 @@
     // 01 O mně
     "about.h": '<span class="sec__n mono">01</span>About me',
     "about.txt": `
-      <p>I have more than 9&nbsp;years of experience developing production software in automotive R&amp;D – software that
+      <article><h3>9+&nbsp;years in automotive R&amp;D</h3><p>I have more than 9&nbsp;years of experience developing production software in automotive R&amp;D – software that
         ran on <strong>100+ stations</strong>, where reliability came first. I built control and test software with
         dashboards used by dozens of other people. I automated measurements and the processing of gigabytes of measured
-        data, and cut calibration time from days to hours.</p>
-      <p>I have an <strong>R&amp;D mindset</strong>. In automotive I didn't just build the software, I also
+        data, and cut calibration time from days to hours.</p></article>
+      <article><h3>R&amp;D mindset</h3><p>I have an <strong>R&amp;D mindset</strong>. In automotive I didn't just build the software, I also
         <strong>analyzed and evaluated</strong> the measured data. I'm used to working with uncertainty, testing
-        assumptions and basing decisions on data.</p>
-      <p>I'm expanding my scope to <strong>production AI agents and RAG systems</strong> that I can test thoroughly: setting
-        up evaluations and covering edge cases so they can be relied on in real-world operation.</p>
-      <p>How I can help your team or project: <strong>automation and data analysis</strong>, and a reliable backend and
+        assumptions and basing decisions on data.</p></article>
+      <article><h3>AI&nbsp;agents and RAG</h3><p>I'm expanding my scope to <strong>production AI agents and RAG systems</strong> that I can test thoroughly: setting
+        up evaluations and covering edge cases so they can be relied on in real-world operation.</p></article>
+      <article><h3>How I&nbsp;can help</h3><p>How I can help your team or project: <strong>automation and data analysis</strong>, and a reliable backend and
         frontend, from database design all the way to the UI. I can safely integrate production AI agents into new and existing products, including evaluations that
-        keep output quality in check.</p>
-      <p>IT is about constant change, learning and finding the right path – and that's exactly what I enjoy about it.
+        keep output quality in check.</p></article>
+      <article><h3>What I&nbsp;enjoy</h3><p>IT is about constant change, learning and finding the right path – and that's exactly what I enjoy about it.
         Building with AI is the new standard, and I actively base my everyday work on it. I'm a positive person and work
         best with people who enjoy what they do and aren't afraid to share know-how. I like moving things forward,
-        learning from others and passing on what I've picked up along the way.</p>`,
+        learning from others and passing on what I've picked up along the way.</p></article>`,
 
     // 02 Projekty: BikeCheck
     "proj.h": '<span class="sec__n mono">02</span>Projects',
@@ -103,11 +103,11 @@
     // 05 Mimo práci
     "hob.h": '<span class="sec__n mono">05</span>Outside work',
     "hob.bike.h": "Cycling",
-    "hob.bike": "Enduro and gravel. I service my bikes myself – that's where the idea for BikeCheck came from.",
+    "hob.bike": "Enduro and gravel. I enjoy speed on the road as much as descents on the trails.",
     "hob.alp.h": "Mountaineering",
-    "hob.alp": "Mountains in summer and winter.",
+    "hob.alp": "Moving freely in the mountains, in summer and winter.",
     "hob.shop.h": "Workshop",
-    "hob.shop": "I enjoy making things with my hands.",
+    "hob.shop": "I'd rather design and build something than buy it. I enjoy making things with my hands.",
 
     // 06 Kontakt, patička
     "ct.n": "06 · Contact",
