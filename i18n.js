@@ -73,7 +73,7 @@
       <li>Queues, parallel processing and deterministic measurement runs</li>
       <li>Real-time control software</li>
       <li>UI and backend for data analysis</li>
-      <li>Measurement database and applications for viewing test progress</li>`,
+      <li>Measurement database and applications for viewing test progress and analyzing data</li>`,
     "zf.fig":
       "Illustration: three tilted windows with fictional dashboards – a production line station overview, a braking torque test chart and a sensor calibration",
 
