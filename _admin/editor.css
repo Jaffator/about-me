@@ -1,0 +1,24 @@
+/* Editor blogu, jen na localhostu. Barvy a písma bere z blog.css. */
+[data-ed] { cursor: text; border-radius: 4px; transition: background-color .15s; }
+[data-ed]:hover { background: var(--accent-a08); }
+[data-ed].ed-on, [data-ed]:focus-visible { outline: 1px solid var(--accent-a20); outline-offset: 6px; background: none; white-space: pre-wrap; }
+[data-ed].ed-unsaved { outline: 1px solid #d08770; outline-offset: 6px; }
+::highlight(ed-pick) { background-color: var(--accent); color: var(--accent-ink); }
+
+.ed-bar, .ed-panel { border: 1px solid var(--line); border-radius: 12px; background: #18181b; color: var(--fg); font: 400 14px/1.45 var(--sans); box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+.ed-bar { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: min(460px, 100vw - 32px); padding: 8px 8px 8px 14px; }
+.ed-bar span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; color: var(--muted); }
+.ed-bar [data-kind="ok"] { color: var(--fg); }
+.ed-bar [data-kind="error"], .ed-warn { color: #e6a08a; }
+.ed-panel { position: absolute; z-index: 61; width: min(520px, 100vw - 24px); padding: 8px; }
+.ed-panel p { margin: 6px 6px 12px; font-size: 15px; line-height: 1.55; }
+.ed-panel .ed-wait { margin-bottom: 6px; color: var(--muted); }
+.ed-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.ed-panel [hidden], .ed-panel[hidden] { display: none; }
+.ed-tools input { flex: 1 1 180px; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
+.ed-tools input::placeholder { color: var(--dim); }
+.ed-tools button, .ed-bar button { flex: none; padding: 7px 12px; border: 0; border-radius: 8px; background: var(--n-a10); color: var(--fg); font: inherit; cursor: pointer; }
+.ed-tools button:hover, .ed-bar button:hover:not(:disabled) { background: var(--faint); }
+.ed-tools button.is-main { background: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.ed-bar button:disabled { opacity: .4; cursor: default; }
+@media print { .ed-bar, .ed-panel { display: none; } }
