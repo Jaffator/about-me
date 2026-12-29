@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://www.jardalufi.cz/</loc>
+  </url>
+  <url>
+    <loc>https://www.jardalufi.cz/blog/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://www.jardalufi.cz/blog/rag-eval/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://www.jardalufi.cz/blog/rag-eval/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.jardalufi.cz/en/blog/rag-eval/" />
+  </url>
+  <url>
+    <loc>https://www.jardalufi.cz/en/blog/rag-eval/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://www.jardalufi.cz/blog/rag-eval/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.jardalufi.cz/en/blog/rag-eval/" />
+  </url>
+</urlset>

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RAG in practice: the nature of your data decides · Jaroslav Lufinka</title>
+    <meta
+      name="description"
+      content="Measuring and improving search over service manuals for the BikeCheck AI assistant: Docling, contextual chunks, a model-year filter, tables and hybrid search. Every step backed by eval numbers."
+    />
+    <meta name="author" content="Jaroslav Lufinka" />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="canonical" href="https://www.jardalufi.cz/en/blog/rag-eval/" />
+    <link rel="alternate" hreflang="cs" href="https://www.jardalufi.cz/blog/rag-eval/" />
+    <link rel="alternate" hreflang="en" href="https://www.jardalufi.cz/en/blog/rag-eval/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.jardalufi.cz/en/blog/rag-eval/" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Jaroslav Lufinka" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="cs_CZ" />
+    <meta property="og:url" content="https://www.jardalufi.cz/en/blog/rag-eval/" />
+    <meta property="og:title" content="RAG in practice: the nature of your data decides" />
+    <meta property="og:description" content="Search over service manuals for an AI assistant, measured with evals step by step." />
+    <meta property="og:image" content="https://www.jardalufi.cz/assets/og/rag-eval-en.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Chart of hit@6 and MRR across five steps of a RAG pipeline" />
+    <meta property="article:published_time" content="2026-12-29" />
+    <meta property="article:author" content="Jaroslav Lufinka" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RAG in practice: the nature of your data decides" />
+    <meta name="twitter:description" content="Search over service manuals for an AI assistant, measured with evals step by step." />
+    <meta name="twitter:image" content="https://www.jardalufi.cz/assets/og/rag-eval-en.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "RAG in practice: the nature of your data decides",
+        "description": "Measuring and improving search over service manuals for the BikeCheck AI assistant.",
+        "inLanguage": "en",
+        "datePublished": "2026-12-29",
+        "dateModified": "2026-12-29",
+        "image": "https://www.jardalufi.cz/assets/og/rag-eval-en.png",
+        "url": "https://www.jardalufi.cz/en/blog/rag-eval/",
+        "mainEntityOfPage": "https://www.jardalufi.cz/en/blog/rag-eval/",
+        "author": { "@type": "Person", "name": "Jaroslav Lufinka", "url": "https://www.jardalufi.cz/" },
+        "keywords": ["RAG", "evals", "LangSmith", "LangGraph", "Docling", "pgvector", "hybrid search"]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/blog.css?v=10" />
+    <script src="/blog.js?v=1" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="bar">
+      <a href="/?lang=en" class="bar__id">JL<span>.</span></a>
+      <nav class="bar__nav" aria-label="Main navigation">
+        <a href="/?lang=en#projekty" class="hide-s">Projects</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+        <div class="lang" role="group" aria-label="Jazyk / Language">
+          <a href="/blog/rag-eval/" hreflang="cs" lang="cs" aria-label="Česká verze">CZ</a>
+          <span lang="en" aria-current="true">EN</span>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <article class="post">
+        <p class="post__meta">
+          <a href="/blog/">Blog</a> · <time datetime="2026-12-29">29 December 2026</time> · 9 min read
+        </p>
+        <h1>RAG in practice: the nature of your data decides</h1>
+        <p class="post__lead">
+          Cut the PDFs into chunks, embed them, search by similarity. That's most RAG tutorials, and that's
+          how this project started too. On service manuals it found the right page for 7 of 12 questions.
+          The problem was in how the data was prepared, and in the fact that similarity alone can't tell
+          model years apart.
+        </p>
+        <ul class="post__tags" aria-label="Topics">
+          <li>RAG</li>
+          <li>evals in LangSmith</li>
+          <li>LangGraph</li>
+          <li>Docling</li>
+          <li>Postgres + pgvector</li>
+        </ul>
+        <figure class="ch" data-in>
+          <div class="ch__key">
+            <span class="h"><b></b>Found the right page <em>hit@6</em></span>
+            <span class="m"><b></b>Position in the response <em>MRR</em></span>
+          </div>
+          <svg viewBox="0 0 640 300" role="img" aria-label="Chart: the share of questions with the right page in the top 6 (hit@6) rose over five steps from 0.58 to 0.92; how high the right page ranks (MRR) rose from 0.25 to 0.83.">
+            <line class="ch__g" x1="56" x2="600" y1="236" y2="236"/><text class="ch__y" x="44" y="240">0</text><line class="ch__g" x1="56" x2="600" y1="136" y2="136"/><text class="ch__y" x="44" y="140">0.50</text><line class="ch__g" x1="56" x2="600" y1="36" y2="36"/><text class="ch__y" x="44" y="40">1</text>
+            <polyline class="ch__l m" pathLength="1" points="56,186.0 192,164.7 328,120.7 464,94.3 600,69.3"/>
+            <polyline class="ch__l h" pathLength="1" points="56,119.3 192,119.3 328,102.7 464,52.7 600,52.7"/>
+            <circle class="ch__d m" cx="56" cy="186.0" r="5"/><text class="ch__v m" x="56" y="210">0.25</text><circle class="ch__d m" cx="192" cy="164.7" r="5"/><text class="ch__v m" x="192" y="189">0.36</text><circle class="ch__d m" cx="328" cy="120.7" r="5"/><text class="ch__v m" x="328" y="145">0.58</text><circle class="ch__d m" cx="464" cy="94.3" r="5"/><text class="ch__v m" x="464" y="118">0.71</text><circle class="ch__d m" cx="600" cy="69.3" r="5"/><text class="ch__v m" x="600" y="93">0.83</text><circle class="ch__d h" cx="56" cy="119.3" r="5"/><text class="ch__v h" x="56" y="105">0.58</text><circle class="ch__d h" cx="192" cy="119.3" r="5"/><text class="ch__v h" x="192" y="105">0.58</text><circle class="ch__d h" cx="328" cy="102.7" r="5"/><text class="ch__v h" x="328" y="89">0.67</text><circle class="ch__d h" cx="464" cy="52.7" r="5"/><text class="ch__v h" x="464" y="39">0.92</text><circle class="ch__d h" cx="600" cy="52.7" r="5"/><text class="ch__v h" x="600" y="39">0.92</text>
+            <text class="ch__x" x="56" y="270">PDF text</text><text class="ch__xn" x="56" y="288">1</text><text class="ch__x" x="192" y="270">Docling</text><text class="ch__xn" x="192" y="288">2</text><text class="ch__x" x="328" y="270">Header</text><text class="ch__xn" x="328" y="288">3</text><text class="ch__x" x="464" y="270">Year filter</text><text class="ch__xn" x="464" y="288">4</text><text class="ch__x" x="600" y="270">Tables</text><text class="ch__xn" x="600" y="288">5</text>
+          </svg>
+          <figcaption>12 questions over Fox manuals. Right page for 7 of 12 at the start, 11 of 12 at the end.</figcaption>
+        </figure>
+
+        <h2><span class="n">01</span>Why this exists</h2>
+        <p>
+          <a href="/?lang=en#projekty">BikeCheck</a> is an app for cyclists with an AI assistant that
+          answers questions about your bike. How much oil goes into the fork, what torque the stem takes,
+          what pressure to run in the shock. The answer should come from the maker's manual and name the
+          page. If the model makes up a torque figure, it could in theory damage a component on someone's
+          bike.
+        </p>
+        <p>
+          The trouble is that the manuals contain a lot of tables. The same fork shows up in several model
+          years, and a part with the same name has different values each time. For a person holding the
+          manual that's no problem. For a search that goes by text similarity, those are nearly identical
+          pages.
+        </p>
+
+        <h2><span class="n">02</span>The stack</h2>
+        <ul>
+          <li><strong>Docling</strong> for converting PDFs. It runs locally and keeps headings and tables, which mattered most.</li>
+          <li><strong>text-embedding-3-small</strong> from OpenAI for embeddings. No other model was tried. This one stayed throughout, so the differences between the steps below don't come from a better embedding.</li>
+          <li><strong>Postgres + pgvector</strong> as the vector database. The app already uses Postgres. That puts similarity, the model-year filter and full-text search in one place, in plain SQL.</li>
+          <li><strong>LangChain and LangGraph</strong> in TypeScript. LangChain stores the chunks, the agents run in LangGraph, and manual search is one of their tools.</li>
+          <li><strong>gpt-6-luna and gpt-6.1-terra</strong> as the LLMs. The cheaper Luna reads the start of each manual and lists its models and years. Terra costs ten times as much and answers the technical questions.</li>
+          <li><strong>LangSmith</strong> for evals. Every number in this article comes from it. The evals have since moved to Langfuse, which also holds the production traces and keeps the data in the EU.</li>
+        </ul>
+
+        <h2><span class="n">03</span>Building and tuning</h2>
+        <p>
+          The steps are in the order they happened: measuring first, then five changes to the data, and
+          finally choosing the search for production.
+        </p>
+
+        <h3>Measuring first</h3>
+        <p>
+          First came a dataset of questions over Fox manuals, each with the right manual and page. Later it
+          grew to 47 questions. Every version of the pipeline ran as an experiment in LangSmith, so they can
+          be seen side by side.
+        </p>
+        <dl class="defs">
+          <div>
+            <dt>hit@6</dt>
+            <dd>
+              The share of questions where the right page is among the first six chunks. Six is what the agent
+              gets. If the right page isn't there, it has nothing to answer from.
+            </dd>
+          </div>
+          <div>
+            <dt>MRR</dt>
+            <dd>
+              How high the right page is. Always first means 1.00, always second 0.50. The higher it is, the
+              less chance a neighbouring chunk misleads the agent.
+            </dd>
+          </div>
+        </dl>
+        <p>
+          This measures search alone, no LLM. It's fast, cheap and gives the same result every time. Whether
+          the agent then answers correctly from the chunk is checked by a second eval, described below.
+        </p>
+        <details class="src">
+          <summary>Show code</summary>
+        <figure class="code">
+          <figcaption>Where the right page lands in the results. Both metrics come from it.</figcaption>
+          <pre><code><span class="c">// A chunk covers pages page..pageTo, so an expected page anywhere in that range counts.</span>
+<span class="k">const</span> index = passages.findIndex((row) =>
+  expected.some((place) =>
+    row.source === place.source &amp;&amp;
+    place.pages.some((page) => page >= row.page &amp;&amp; page &lt;= row.pageTo)));
+<span class="k">const</span> rank = index === -1 ? null : index + 1;
+
+<span class="c">// hit@6 = right page in the top 6, MRR = 1 / rank</span>
+{ name: <span class="k">'hit@6'</span>, value: rank !== null &amp;&amp; rank &lt;= 6 ? 1 : 0 },
+{ name: <span class="k">'mrr@10'</span>, value: rank === null ? 0 : 1 / rank },</code></pre>
+        </figure>
+        </details>
+
+        <p>
+          One question from the dataset shows the whole thing:
+        </p>
+        <p><strong>“How much bath oil goes into the damper side of a 2021 Fox 36 FIT4?”</strong></p>
+        <p>
+          The answer is 15&nbsp;cc of FOX 20wt. Gold (2021 bath oil volume chart, page 2). But the 2018 and
+          2019 charts give 40&nbsp;cc for the same damper. Grab the neighbouring year and the assistant
+          recommends almost three times as much oil.
+        </p>
+        <figure class="trap">
+          <div class="is-ok"><small>2021 chart, page 2</small><b>15&nbsp;cc</b><span>correct</span></div>
+          <div><small>2018 and 2019 charts</small><b>40&nbsp;cc</b><span>same damper, different year</span></div>
+        </figure>
+
+        <p>
+          This is the whole pipeline. The numbers show where each step happens.
+        </p>
+        <figure class="pipe"><ol><li class=""><b>PDF manual</b><small>1,148 files</small></li><li class="is-step"><span class=n>2</span><b>Docling</b><small>Markdown, pages, tables</small></li><li class="is-step"><span class=n>3</span><b>Header</b><small>brand, model, year</small></li><li class="is-step"><span class=n>5</span><b>Tables</b><small>padding removed</small></li><li class=""><b>Postgres</b><small>vectors + full-text</small></li><li class="is-step"><span class=n>4</span><b>Year filter</b><small>at query time</small></li><li class=""><b>Agent</b><small>gets 6 chunks</small></li></ol><figcaption>From PDF to the agent. Numbers match the steps in this article.</figcaption></figure>
+
+        <h3>Step 1: PDF → text</h3>
+        <p>
+          It started with the simplest version: pull the text out of the PDF and cut it every 1,000
+          characters. Tables came out badly. They fell apart into lines with no columns, so there's no
+          telling which number belongs to which damper. And the table's title ended up in a different chunk
+          from its values.
+        </p>
+        <figure class="code">
+          <figcaption>Text from the PDF, page 2</figcaption>
+          <pre><code>Damper-Side
+Bath
+All 36mm FIT4 Damper-Side Bath
+FOX 20wt. Gold
+15cc
+All 36mm Grip and Grip2 Damper-Side
+Bath
+FOX 5wt. Teflon
+Infused
+40cc</code></pre>
+        </figure>
+        <p class="gain">Starting point: the right page for <b>7 of 12</b> questions.</p>
+
+        <h3>Step 2: PDF → Markdown (Docling)</h3>
+        <p>
+          So the conversion moved to <a href="https://github.com/docling-project/docling">Docling</a>, which
+          turns a PDF into Markdown and keeps the headings and tables. A <code>&lt;!-- page N --&gt;</code>
+          marker goes in before every page. That way each chunk knows its page and the agent can cite it.
+          The chunks also got longer, 1,500 characters, and are split on headings.
+        </p>
+        <details class="src">
+          <summary>Show code</summary>
+        <figure class="code">
+          <figcaption>manuals-rag-convert.py: page by page, with a marker</figcaption>
+          <pre><code>pages = [
+    f<span class="k">"&lt;!-- page {page_no} --&gt;\n\n"</span> + doc.export_to_markdown(page_no=page_no)
+    <span class="k">for</span> page_no <span class="k">in</span> sorted(doc.pages.keys())
+]</code></pre>
+        </figure>
+        </details>
+        <figure class="code">
+          <figcaption>The same spot as Markdown from Docling</figcaption>
+          <pre><code>| 36mm   | Oil Location   | Application                                 | Oil Type                | Oil Volume   |
+|--------|----------------|---------------------------------------------|-------------------------|--------------|
+|        | Damper-Side    | All 36mm FIT4 Damper-Side Bath              | FOX 20wt. Gold          | 15cc         |
+|        | Bath           | All 36mm Grip and Grip2 Damper-Side Bath    | FOX 5wt. Teflon Infused | 40cc         |</code></pre>
+        </figure>
+        <p>
+          The number of pages found didn't move, they just ranked higher. The next steps wouldn't work without
+          this one, though: the header needs headings and the last step needs tables.
+        </p>
+        <p class="gain">Result: still 7 of 12 questions. Ranking improved by <b>44%</b>.</p>
+
+        <h3>Step 3: contextual chunks</h3>
+        <p>
+          Take the chunk “All 36mm FIT4 Damper-Side Bath … 15cc”. Which manual is it from? Which model year?
+          Neither a person nor the embedding can tell from the text, and the 2018 chart looks almost the
+          same. So every chunk got a short header in front: brand, models, component type, model years and
+          the last heading above it. The metadata comes from a <code>.meta.json</code> file next to each
+          PDF.
+        </p>
+        <details class="src">
+          <summary>Show code</summary>
+        <figure class="code">
+          <figcaption>manuals-rag-chunk.ts</figcaption>
+          <pre><code><span class="c">// Put in front of every chunk, so a passage about "the top cap" still says which fork and year.</span>
+<span class="k">export function</span> contextHeader(meta: ManualMeta, section: string): string {
+  <span class="k">const</span> years = meta.yearFrom === null &amp;&amp; meta.yearTo === null
+    ? <span class="k">''</span>
+    : meta.yearTo === null
+      ? <span class="k">`, model years ${meta.yearFrom} and later`</span>
+      : <span class="k">`, model years ${meta.yearFrom ?? meta.yearTo}–${meta.yearTo}`</span>;
+
+  <span class="k">return</span> <span class="k">`${meta.brand} ${meta.products} ${meta.componentType}${years} | Section: ${section}`</span>;
+}</code></pre>
+        </figure>
+        </details>
+        <figure class="code">
+          <figcaption>Start of the chunk after the change</figcaption>
+          <pre><code>Fox FLOAT SC AX, FLOAT SC, FLOAT, RHYTHM, FIT4, Grip, Grip2, E-Bike+ fork,
+model years 2021–2021 | Section: 2021 BATH OIL VOLUME CHART
+
+| 36mm   | Oil Location   | Application                    | …</code></pre>
+        </figure>
+        <p>
+          The header gets embedded together with the text. A question with “Fox”, “FIT4” and “2021” in it now
+          has something in the chunk to latch on to.
+        </p>
+        <p class="gain">Result: <b>8 of 12</b> questions, 14% more. Ranking improved by <b>61%</b>, the most of any step.</p>
+
+        <h3>Step 4: model-year filter</h3>
+        <p>
+          The header helped, but model years still got mixed up in the results. To an embedding, “2021” and
+          “2018” are a small difference, and the rest of the table is almost identical. So the year is no
+          longer searched for, it is filtered on. The agent passes the model year as a parameter and SQL
+          returns only chunks from manuals that cover it. A manual with no year is stored as 0–9999, so it
+          always passes.
+        </p>
+        <details class="src">
+          <summary>Show code</summary>
+        <figure class="code">
+          <figcaption>manual-search.ts: the same filters for vectors and full-text</figcaption>
+          <pre><code>($2::text IS NULL OR c.metadata->>'brand' = $2)
+AND ($3::int IS NULL OR ((c.metadata->>'yearFrom')::int &lt;= $3
+                     AND (c.metadata->>'yearTo')::int >= $3))</code></pre>
+        </figure>
+        </details>
+        <p>
+          One condition in the <code>WHERE</code> clause, and the biggest jump in pages found. On the 47
+          questions the filter also raised answer correctness, from 85% to 91%.
+        </p>
+        <p class="gain">Result: <b>11 of 12</b> questions, <b>38%</b> more. Ranking improved by 22%.</p>
+
+        <h3>Step 5: tables without padding</h3>
+        <p>
+          This one stays hidden until someone looks inside the chunks. Docling pads table cells with spaces
+          so the Markdown lines up nicely in an editor. The table above is over a hundred characters wide
+          and a large part of that is spaces. A 1,500-character chunk then holds only a few rows. The table
+          splits across several chunks and the values lose their column headers.
+        </p>
+        <p>
+          Every table is now rebuilt without the padding before splitting. The line count stays the same so
+          the page numbers from step 2 still hold.
+        </p>
+        <details class="src">
+          <summary>Show code</summary>
+        <figure class="code">
+          <figcaption>manuals-rag-chunk.ts</figcaption>
+          <pre><code><span class="k">const</span> row = (cells: string[]) =>
+  <span class="k">`| ${cells.map((cell) => cell.replace(/\|/g, '\\|')).join(' | ')} |`</span>;
+<span class="k">const</span> lines = [
+  row(table.header.map((cell) => cell.text)),
+  row(table.header.map(() => <span class="k">'---'</span>)),
+  ...table.rows.map((cells) => row(cells.map((cell) => cell.text))),
+];</code></pre>
+        </figure>
+        </details>
+        <figure class="code">
+          <figcaption>The same table after the change</figcaption>
+          <pre><code>| 36mm | Oil Location | Application | Oil Type | Oil Volume |
+| --- | --- | --- | --- | --- |
+|  | Damper-Side | All 36mm FIT4 Damper-Side Bath | FOX 20wt. Gold | 15cc |
+|  | Bath | All 36mm Grip and Grip2 Damper-Side Bath | FOX 5wt. Teflon Infused | 40cc |</code></pre>
+        </figure>
+        <figure class="sz">
+          <div><span>Docling</span><i style="--v: 1"></i><b>4,142</b></div>
+          <div class="is-best"><span>No padding</span><i style="--v: 0.598"></i><b>2,475</b></div>
+          <figcaption>Characters in this manual's tables, −40%</figcaption>
+        </figure>
+        <p>
+          In this manual the tables shrank from 4,142 to 2,475 characters, by 40%. More rows stay together
+          with their header, so it's clear whether a number is a torque or a pressure. The right page now
+          lands at the very top more often.
+        </p>
+        <p class="gain">Result: still 11 of 12 questions, ranking improved by another <b>17%</b>.</p>
+
+        <h3>All five steps side by side</h3>
+        <table class="res tnum">
+          <thead>
+            <tr><th scope="col">Step</th><th scope="col">hit@6</th><th scope="col">MRR</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">PDF → text</th><td><span class="bar-v"><i style="--v: .58"></i></span>0.58</td><td><span class="bar-v"><i style="--v: .25"></i></span>0.25</td></tr>
+            <tr><th scope="row">PDF → Markdown (Docling)</th><td><span class="bar-v"><i style="--v: .58"></i></span>0.58</td><td><span class="bar-v"><i style="--v: .36"></i></span>0.36</td></tr>
+            <tr><th scope="row">+ contextual chunks</th><td><span class="bar-v"><i style="--v: .67"></i></span>0.67</td><td><span class="bar-v"><i style="--v: .58"></i></span>0.58</td></tr>
+            <tr><th scope="row">+ model-year filter</th><td><span class="bar-v"><i style="--v: .92"></i></span>0.92</td><td><span class="bar-v"><i style="--v: .71"></i></span>0.71</td></tr>
+            <tr class="is-best"><th scope="row">+ tables without padding</th><td><span class="bar-v"><i style="--v: .92"></i></span>0.92</td><td><span class="bar-v"><i style="--v: .83"></i></span>0.83</td></tr>
+          </tbody>
+          <caption>12 questions over Fox manuals: 0.58 = 7 of 12, 0.92 = 11 of 12.</caption>
+        </table>
+        <p class="gain">Overall: <b>57%</b> more questions with the right page (7 → 11 of 12) and <b>3.3×</b> better ranking.</p>
+        <p>
+          Twelve questions isn't many. A single one moves hit@6 by 0.08. So the final version ran on 47
+          questions too: <strong>hit@6 0.96, MRR 0.82</strong>. It holds.
+        </p>
+
+        <h3>Production: full-text, vectors, or both?</h3>
+        <p>
+          The prototype ran over one brand's manuals. The app has 1,148 of them from six makers: Fox,
+          RockShox, SRAM, Shimano, DVO and DT Swiss. Three ways to search them went head to head, since
+          Postgres has full-text right next to the vectors. The new dataset has 33 questions the manuals can
+          answer: tables, questions in Czech, a few words with no sentence, questions with no model year.
+        </p>
+        <figure class="bars"><div class="bars__row"><span class="bars__n">full-text</span><div class="bars__b"><p class="h"><i style="--v: 0.79"></i><b>0.79</b></p><p class="m"><i style="--v: 0.58"></i><b>0.58</b></p></div></div><div class="bars__row"><span class="bars__n">vectors</span><div class="bars__b"><p class="h"><i style="--v: 0.88"></i><b>0.88</b></p><p class="m"><i style="--v: 0.6"></i><b>0.60</b></p></div></div><div class="bars__row is-best"><span class="bars__n">combined</span><div class="bars__b"><p class="h"><i style="--v: 0.85"></i><b>0.85</b></p><p class="m"><i style="--v: 0.69"></i><b>0.69</b></p></div></div><figcaption><span class="key h"></span>hit@6 <span class="key m"></span>MRR · 33 questions, manuals from six brands</figcaption></figure>
+        <p>
+          Vectors alone found the right page for one more question. The app still runs the combination,
+          because it ranks that page higher. Full-text catches the exact terms an embedding blurs: Nm, ml,
+          part codes, damper names. Reciprocal Rank Fusion merges the two lists, with no weights to tune and
+          no scores from different searches to compare.
+        </p>
+        <details class="src">
+          <summary>Show code</summary>
+        <figure class="code">
+          <figcaption>manual-search.ts</figcaption>
+          <pre><code><span class="c">// Each ranking adds 1/(60 + rank) to a chunk, so one found by both searches rises above both.</span>
+<span class="k">for</span> (<span class="k">const</span> ranking <span class="k">of</span> rankings) {
+  ranking.forEach((passage, index) => {
+    <span class="k">const</span> score = (fused.get(passage.id)?.score ?? 0) + 1 / (RRF_K + index + 1);
+    fused.set(passage.id, { ...(fused.get(passage.id) ?? passage), score });
+  });
+}</code></pre>
+        </figure>
+        </details>
+
+        <h2><span class="n">04</span>Dead ends and lessons</h2>
+        <p>
+          <strong>Indexing crashed on the catalogues.</strong> Among the manuals were spare parts
+          catalogues, one dense table after another. A batch of 512 chunks overran the limit of 300,000
+          tokens per request. Cut to 128, it went through.
+        </p>
+        <p>
+          <strong>Then the same catalogues flooded the results.</strong> Thousands of chunks of part numbers
+          crowded out the real manuals. The index simply held data nobody asks about. In the end the
+          catalogues were dropped from it altogether. Lesson: first go through what belongs in the index at
+          all.
+        </p>
+        <p>
+          <strong>Filters and an HNSW index don't get along.</strong> The index finds the forty nearest
+          chunks, and only then does the filter throw out the wrong brand or model year. Just a few may be
+          left. pgvector has <code>hnsw.iterative_scan</code> for this: the search keeps going until it has
+          enough results that pass the filter.
+        </p>
+        <p>
+          <strong>Two things changed at once.</strong> In step 2 the conversion was swapped and the chunks
+          got longer at the same time. Ranking improved by 44%, but there's no telling how much of that was
+          Docling and how much the chunking. Next time, each change is better measured on its own.
+        </p>
+
+        <h2><span class="n">05</span>The result and what's next</h2>
+        <h3>How it works now</h3>
+        <p>
+          Finding the page isn't enough, the agent still has to read it right. So a second eval runs the agent
+          on 39 questions with a single tool, the manual search. Six of the questions deliberately have no
+          clear answer: either no manual holds it, or it depends on a model the question doesn't name. There
+          the agent should say it found nothing, or ask. An LLM judge then compares each answer with the
+          reference.
+        </p>
+        <p class="gain">It answered <b>33 of 39</b> questions correctly (85%) and named the manual and page for 32 of 39 (82%).</p>
+        <figure class="wf"><ol aria-label="33 of 39 answers correct"><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="miss"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="miss"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="miss"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="miss"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="bad"></li><li class="miss"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li></ol><figcaption><span class="key ok"></span>correct 33 <span class="key miss"></span>missing figure or question 5 <span class="key bad"></span>wrong figure 1</figcaption></figure>
+        <p>
+          The failures are more interesting than the score. There are six of them and only one had a wrong
+          figure: for Maven brakes the agent gave a different brake fluid than the manual specifies. The
+          rest was behaviour. The agent rightly asked which model, but didn't show the values it had already
+          found. Or it found nothing and didn't say so. Search metrics don't show that, so the two are
+          measured separately.
+        </p>
+        <p>
+          This measurement is from when an agent on gpt-6-luna handled the manuals. Today that's the job of
+          the diagnostic agent on gpt-6.1-terra.
+        </p>
+
+        <h3>What's next</h3>
+        <ul>
+          <li><strong>A reranker.</strong> Still missing. After hybrid search, a cross-encoder that reads the question and the chunk together would re-order the candidates. Measuring will show whether the right page climbs even higher.</li>
+          <li><strong>Evals in CI.</strong> The search eval is cheap and fast, so it can run on every pull request and catch it when a chunking change breaks something.</li>
+          <li><strong>Online evals in Langfuse</strong> over real production queries. A hand-built dataset never covers everything people ask.</li>
+        </ul>
+        <p>
+          In BikeCheck, RAG is just one tool, <code>search_manuals</code>, called by an agent in LangGraph.
+          How the whole multi-agent system around it fits together is the topic of the next article.
+        </p>
+
+        <div class="post__end">
+          <a class="btn btn--acc" href="/?lang=en#kontakt">Get in touch</a>
+          <a class="btn" href="/?lang=en#projekty">BikeCheck and other projects</a>
+          <a class="btn" href="/blog/">All articles</a>
+        </div>
+      </article>
+    </main>
+
+    <footer class="foot">
+      <span>© 2026 Jaroslav Lufinka</span>
+      <a href="#main">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

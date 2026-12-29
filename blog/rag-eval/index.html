@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RAG v praxi: rozhoduje charakter dat · Jaroslav Lufinka</title>
+    <meta
+      name="description"
+      content="Jak se měřilo a zlepšovalo vyhledávání v servisních manuálech pro AI asistenta BikeCheck: Docling, kontextové chunky, filtr podle ročníku, tabulky a hybridní hledání. Všechno s čísly z evalů."
+    />
+    <meta name="author" content="Jaroslav Lufinka" />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="canonical" href="https://www.jardalufi.cz/blog/rag-eval/" />
+    <link rel="alternate" hreflang="cs" href="https://www.jardalufi.cz/blog/rag-eval/" />
+    <link rel="alternate" hreflang="en" href="https://www.jardalufi.cz/en/blog/rag-eval/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.jardalufi.cz/en/blog/rag-eval/" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Jaroslav Lufinka" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://www.jardalufi.cz/blog/rag-eval/" />
+    <meta property="og:title" content="RAG v praxi: rozhoduje charakter dat" />
+    <meta
+      property="og:description"
+      content="Vyhledávání v servisních manuálech pro AI asistenta, měřené evaly krok po kroku."
+    />
+    <meta property="og:image" content="https://www.jardalufi.cz/assets/og/rag-eval.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Graf hit@6 a MRR v pěti krocích RAG pipeline" />
+    <meta property="article:published_time" content="2026-12-29" />
+    <meta property="article:author" content="Jaroslav Lufinka" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RAG v praxi: rozhoduje charakter dat" />
+    <meta name="twitter:description" content="Vyhledávání v servisních manuálech pro AI asistenta, měřené evaly krok po kroku." />
+    <meta name="twitter:image" content="https://www.jardalufi.cz/assets/og/rag-eval.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "RAG v praxi: rozhoduje charakter dat",
+        "description": "Jak se měřilo a zlepšovalo vyhledávání v servisních manuálech pro AI asistenta BikeCheck.",
+        "inLanguage": "cs",
+        "datePublished": "2026-12-29",
+        "dateModified": "2026-12-29",
+        "image": "https://www.jardalufi.cz/assets/og/rag-eval.png",
+        "url": "https://www.jardalufi.cz/blog/rag-eval/",
+        "mainEntityOfPage": "https://www.jardalufi.cz/blog/rag-eval/",
+        "author": { "@type": "Person", "name": "Jaroslav Lufinka", "url": "https://www.jardalufi.cz/" },
+        "keywords": ["RAG", "evaluace", "LangSmith", "LangGraph", "Docling", "pgvector", "hybridní vyhledávání"]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/blog.css?v=10" />
+    <script src="/blog.js?v=1" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Přeskočit na obsah</a>
+
+    <header class="bar">
+      <a href="/" class="bar__id">JL<span>.</span></a>
+      <nav class="bar__nav" aria-label="Hlavní navigace">
+        <a href="/#projekty" class="hide-s">Projekty</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+        <div class="lang" role="group" aria-label="Jazyk / Language">
+          <span lang="cs" aria-current="true">CZ</span>
+          <a href="/en/blog/rag-eval/" hreflang="en" lang="en" aria-label="English version">EN</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <article class="post">
+        <p class="post__meta">
+          <a href="/blog/">Blog</a> · <time datetime="2026-12-29">29. 12. 2026</time> · 9 min čtení
+        </p>
+        <h1>RAG v praxi: rozhoduje charakter dat</h1>
+        <p class="post__lead">
+          Rozřezat PDF na kousky, udělat z&nbsp;nich embeddingy a&nbsp;hledat podobnost. Tak vypadá většina
+          návodů na RAG a&nbsp;tak začínal i&nbsp;tenhle projekt. Na servisních manuálech to našlo správnou
+          stranu u&nbsp;7&nbsp;z&nbsp;12 otázek. Problém byl v&nbsp;přípravě a&nbsp;zdánlivé podobnosti dat.
+        </p>
+        <ul class="post__tags" aria-label="Témata">
+          <li>RAG</li>
+          <li>evaly v LangSmith</li>
+          <li>LangGraph</li>
+          <li>Docling</li>
+          <li>Postgres + pgvector</li>
+        </ul>
+        <figure class="ch" data-in>
+          <div class="ch__key">
+            <span class="h"><b></b>Našel správnou stranu <em>hit@6</em></span>
+            <span class="m"><b></b>Pozice v&nbsp;odpovědi <em>MRR</em></span>
+          </div>
+          <svg viewBox="0 0 640 300" role="img" aria-label="Graf: podíl otázek se správnou stranou v top 6 (hit@6) stoupl v pěti krocích z 0,58 na 0,92, průměrné umístění správné strany (MRR) z 0,25 na 0,83.">
+            <line class="ch__g" x1="56" x2="600" y1="236" y2="236"/><text class="ch__y" x="44" y="240">0</text><line class="ch__g" x1="56" x2="600" y1="136" y2="136"/><text class="ch__y" x="44" y="140">0,50</text><line class="ch__g" x1="56" x2="600" y1="36" y2="36"/><text class="ch__y" x="44" y="40">1</text>
+            <polyline class="ch__l m" pathLength="1" points="56,186.0 192,164.7 328,120.7 464,94.3 600,69.3"/>
+            <polyline class="ch__l h" pathLength="1" points="56,119.3 192,119.3 328,102.7 464,52.7 600,52.7"/>
+            <circle class="ch__d m" cx="56" cy="186.0" r="5"/><text class="ch__v m" x="56" y="210">0,25</text><circle class="ch__d m" cx="192" cy="164.7" r="5"/><text class="ch__v m" x="192" y="189">0,36</text><circle class="ch__d m" cx="328" cy="120.7" r="5"/><text class="ch__v m" x="328" y="145">0,58</text><circle class="ch__d m" cx="464" cy="94.3" r="5"/><text class="ch__v m" x="464" y="118">0,71</text><circle class="ch__d m" cx="600" cy="69.3" r="5"/><text class="ch__v m" x="600" y="93">0,83</text><circle class="ch__d h" cx="56" cy="119.3" r="5"/><text class="ch__v h" x="56" y="105">0,58</text><circle class="ch__d h" cx="192" cy="119.3" r="5"/><text class="ch__v h" x="192" y="105">0,58</text><circle class="ch__d h" cx="328" cy="102.7" r="5"/><text class="ch__v h" x="328" y="89">0,67</text><circle class="ch__d h" cx="464" cy="52.7" r="5"/><text class="ch__v h" x="464" y="39">0,92</text><circle class="ch__d h" cx="600" cy="52.7" r="5"/><text class="ch__v h" x="600" y="39">0,92</text>
+            <text class="ch__x" x="56" y="270">Text z PDF</text><text class="ch__xn" x="56" y="288">1</text><text class="ch__x" x="192" y="270">Docling</text><text class="ch__xn" x="192" y="288">2</text><text class="ch__x" x="328" y="270">Hlavička</text><text class="ch__xn" x="328" y="288">3</text><text class="ch__x" x="464" y="270">Filtr ročníku</text><text class="ch__xn" x="464" y="288">4</text><text class="ch__x" x="600" y="270">Tabulky</text><text class="ch__xn" x="600" y="288">5</text>
+          </svg>
+          <figcaption>12 otázek nad manuály Fox. Na začátku správná strana u 7 z 12, na konci u 11 z 12.</figcaption>
+        </figure>
+
+        <h2><span class="n">01</span>Proč to celé vzniklo</h2>
+        <p>
+          <a href="/#projekty">BikeCheck</a> je aplikace pro cyklisty a&nbsp;má v&nbsp;sobě AI asistenta,
+          který odpovídá na otázky ke kolu. Kolik oleje patří do vidlice, jakým momentem dotáhnout
+          představec, jaký tlak dát do tlumiče. Odpověď má vycházet z&nbsp;manuálu výrobce a&nbsp;uvést
+          stranu. Když si model utahovací moment vymyslí, může to teoreticky někomu poškodit komponent na
+          kole.
+        </p>
+        <p>
+          Jenže v&nbsp;manuálech je spousta tabulek. Stejná vidlice je v&nbsp;nich v&nbsp;několika ročnících
+          a&nbsp;stejně pojmenovaný díl má pokaždé jiné hodnoty. Pro člověka s&nbsp;manuálem v&nbsp;ruce
+          žádný problém. Pro hledání podle podobnosti textu jsou to skoro stejné stránky.
+        </p>
+
+        <h2><span class="n">02</span>Stack</h2>
+        <ul>
+          <li><strong>Docling</strong> na převod PDF. Běží lokálně na počítači a&nbsp;zachová nadpisy i&nbsp;tabulky, o&nbsp;které šlo hlavně.</li>
+          <li><strong>text-embedding-3-small</strong> od OpenAI na embeddingy. Jiný model se nezkoušel. Po celou dobu zůstal tenhle, takže rozdíly mezi kroky níž nejsou zásluha lepšího embeddingu.</li>
+          <li><strong>Postgres + pgvector</strong> jako vektorová databáze. Postgres už aplikace používá. Podobnost, filtr podle ročníku i&nbsp;fulltext jsou tak na jednom místě a&nbsp;stačí na ně SQL.</li>
+          <li><strong>LangChain a&nbsp;LangGraph</strong> v&nbsp;TypeScriptu. LangChain ukládá chunky, v&nbsp;LangGraphu běží agenti a&nbsp;hledání v&nbsp;manuálech je jeden z&nbsp;jejich nástrojů.</li>
+          <li><strong>gpt-6-luna a&nbsp;gpt-6.1-terra</strong> jako LLM. Levnější Luna čte začátek každého manuálu a&nbsp;vypíše z&nbsp;něj modely a&nbsp;ročníky. Terra stojí desetkrát víc a&nbsp;odpovídá na technické otázky.</li>
+          <li><strong>LangSmith</strong> na evaly. Všechna čísla v&nbsp;článku jsou z&nbsp;něj. Mezitím evaly přešly na Langfuse, kde jsou i&nbsp;traces z&nbsp;produkce a&nbsp;data zůstávají v&nbsp;EU.</li>
+        </ul>
+
+        <h2><span class="n">03</span>Průběh a&nbsp;ladění</h2>
+        <p>
+          Kroky jsou popsané tak, jak šly za sebou: nejdřív měření, pak pět úprav dat a&nbsp;nakonec volba
+          hledání pro produkci.
+        </p>
+
+        <h3>Nejdřív měření</h3>
+        <p>
+          Nejdřív vznikl dataset otázek nad manuály Fox, ke každé správný manuál a&nbsp;strana. Později se
+          rozrostl na 47 otázek. Každá verze pipeline běžela jako experiment v&nbsp;LangSmith, takže jsou
+          vidět vedle sebe.
+        </p>
+        <dl class="defs">
+          <div>
+            <dt>hit@6</dt>
+            <dd>
+              U&nbsp;jaké části otázek je správná strana mezi prvními šesti chunky. Právě šest jich dostane
+              agent. Když tam správná strana není, nemá z&nbsp;čeho odpovědět.
+            </dd>
+          </div>
+          <div>
+            <dt>MRR</dt>
+            <dd>
+              Jak vysoko správná strana je. Vždy první znamená 1,00, vždy druhá 0,50. Čím výš je, tím menší
+              šance, že agenta splete sousední chunk.
+            </dd>
+          </div>
+        </dl>
+        <p>
+          Tady se měří jen vyhledávání, bez LLM. Je to rychlé, levné a&nbsp;vyjde to pokaždé stejně. Jestli
+          agent z&nbsp;nalezeného chunku taky správně odpoví, kontroluje druhý eval, popsaný níž.
+        </p>
+        <details class="src">
+          <summary>Ukázat kód</summary>
+        <figure class="code">
+          <figcaption>Pořadí správné strany ve výsledcích. Z něj se počítají obě metriky.</figcaption>
+          <pre><code><span class="c">// Chunk pokrývá strany page..pageTo, takže stačí, když správná strana leží kdekoli v nich.</span>
+<span class="k">const</span> index = passages.findIndex((row) =>
+  expected.some((place) =>
+    row.source === place.source &amp;&amp;
+    place.pages.some((page) => page >= row.page &amp;&amp; page &lt;= row.pageTo)));
+<span class="k">const</span> rank = index === -1 ? null : index + 1;
+
+<span class="c">// hit@6 = správná strana je v top 6, MRR = 1 / pořadí</span>
+{ name: <span class="k">'hit@6'</span>, value: rank !== null &amp;&amp; rank &lt;= 6 ? 1 : 0 },
+{ name: <span class="k">'mrr@10'</span>, value: rank === null ? 0 : 1 / rank },</code></pre>
+        </figure>
+        </details>
+
+        <p>
+          Celé je to vidět na jedné otázce z&nbsp;datasetu:
+        </p>
+        <p><strong>„Kolik oleje patří do lázně na straně tlumiče u&nbsp;vidlice Fox 36 FIT4, ročník 2021?“</strong></p>
+        <p>
+          Správně je 15&nbsp;cc oleje FOX 20wt. Gold (tabulka objemů 2021, strana 2). Jenže tabulka pro
+          ročníky 2018 a&nbsp;2019 uvádí pro stejný tlumič 40&nbsp;cc. Stačí sáhnout po vedlejším ročníku
+          a&nbsp;asistent poradí skoro třikrát víc oleje.
+        </p>
+        <figure class="trap">
+          <div class="is-ok"><small>Tabulka 2021, strana 2</small><b>15&nbsp;cc</b><span>správně</span></div>
+          <div><small>Tabulka 2018 a 2019</small><b>40&nbsp;cc</b><span>stejný tlumič, jiný ročník</span></div>
+        </figure>
+
+        <p>
+          Takhle vypadá celá pipeline. Čísla ukazují, kde se který krok odehrává.
+        </p>
+        <figure class="pipe"><ol><li class=""><b>PDF manuál</b><small>1 148 souborů</small></li><li class="is-step"><span class=n>2</span><b>Docling</b><small>markdown, strany, tabulky</small></li><li class="is-step"><span class=n>3</span><b>Hlavička</b><small>značka, model, ročník</small></li><li class="is-step"><span class=n>5</span><b>Tabulky</b><small>bez výplňových mezer</small></li><li class=""><b>Postgres</b><small>vektory + fulltext</small></li><li class="is-step"><span class=n>4</span><b>Filtr ročníku</b><small>při hledání</small></li><li class=""><b>Agent</b><small>dostane 6 chunků</small></li></ol><figcaption>Cesta od PDF k agentovi. Čísla odpovídají krokům v článku.</figcaption></figure>
+
+        <h3>Krok 1: PDF → text</h3>
+        <p>
+          Na začátku byla nejjednodušší verze: vytáhnout z&nbsp;PDF text a&nbsp;rozřezat ho po 1&nbsp;000
+          znacích. S&nbsp;tabulkami to dopadlo špatně. Rozpadly se na řádky bez sloupců, takže není poznat,
+          které číslo patří ke kterému tlumiči. A&nbsp;nadpis tabulky skončil v&nbsp;jiném chunku než
+          hodnoty.
+        </p>
+        <figure class="code">
+          <figcaption>Text z PDF, strana 2</figcaption>
+          <pre><code>Damper-Side
+Bath
+All 36mm FIT4 Damper-Side Bath
+FOX 20wt. Gold
+15cc
+All 36mm Grip and Grip2 Damper-Side
+Bath
+FOX 5wt. Teflon
+Infused
+40cc</code></pre>
+        </figure>
+        <p class="gain">Výchozí bod: správná strana u&nbsp;<b>7&nbsp;z&nbsp;12</b> otázek.</p>
+
+        <h3>Krok 2: PDF → markdown (Docling)</h3>
+        <p>
+          Převod proto převzal <a href="https://github.com/docling-project/docling">Docling</a>, který
+          z&nbsp;PDF udělá markdown a&nbsp;nechá v&nbsp;něm nadpisy i&nbsp;tabulky. Před každou stranu se
+          vkládá značka <code>&lt;!-- page N --&gt;</code>. Každý chunk tak ví, ze které strany je,
+          a&nbsp;agent ji může citovat. Chunky se zároveň prodloužily na 1&nbsp;500 znaků a&nbsp;dělí se
+          podle nadpisů.
+        </p>
+        <details class="src">
+          <summary>Ukázat kód</summary>
+        <figure class="code">
+          <figcaption>manuals-rag-convert.py: strana po straně, se značkou</figcaption>
+          <pre><code>pages = [
+    f<span class="k">"&lt;!-- page {page_no} --&gt;\n\n"</span> + doc.export_to_markdown(page_no=page_no)
+    <span class="k">for</span> page_no <span class="k">in</span> sorted(doc.pages.keys())
+]</code></pre>
+        </figure>
+        </details>
+        <figure class="code">
+          <figcaption>Stejné místo jako markdown z Doclingu</figcaption>
+          <pre><code>| 36mm   | Oil Location   | Application                                 | Oil Type                | Oil Volume   |
+|--------|----------------|---------------------------------------------|-------------------------|--------------|
+|        | Damper-Side    | All 36mm FIT4 Damper-Side Bath              | FOX 20wt. Gold          | 15cc         |
+|        | Bath           | All 36mm Grip and Grip2 Damper-Side Bath    | FOX 5wt. Teflon Infused | 40cc         |</code></pre>
+        </figure>
+        <p>
+          Počet nalezených stran se nepohnul, jen se posunuly výš. Bez tohohle kroku by ale nešly ty další:
+          hlavička potřebuje nadpisy a&nbsp;poslední krok tabulky.
+        </p>
+        <p class="gain">Výsledek: pořád 7&nbsp;z&nbsp;12 otázek. Pozice se zlepšila o&nbsp;<b>44&nbsp;%</b>.</p>
+
+        <h3>Krok 3: kontextové chunky</h3>
+        <p>
+          Třeba chunk „All 36mm FIT4 Damper-Side Bath … 15cc“. Z&nbsp;jakého je manuálu? Který ročník?
+          Z&nbsp;textu to nepozná člověk ani embedding a&nbsp;tabulka z&nbsp;roku 2018 vypadá skoro stejně.
+          Před každý chunk proto přišla krátká hlavička: značka, modely, typ dílu, ročníky a&nbsp;poslední
+          nadpis nad ním. Metadata jsou v&nbsp;souboru <code>.meta.json</code>, který leží vedle každého
+          PDF.
+        </p>
+        <details class="src">
+          <summary>Ukázat kód</summary>
+        <figure class="code">
+          <figcaption>manuals-rag-chunk.ts</figcaption>
+          <pre><code><span class="c">// Přidá se před každý chunk, aby i pasáž o „top cap“ věděla, o kterou vidlici a ročník jde.</span>
+<span class="k">export function</span> contextHeader(meta: ManualMeta, section: string): string {
+  <span class="k">const</span> years = meta.yearFrom === null &amp;&amp; meta.yearTo === null
+    ? <span class="k">''</span>
+    : meta.yearTo === null
+      ? <span class="k">`, model years ${meta.yearFrom} and later`</span>
+      : <span class="k">`, model years ${meta.yearFrom ?? meta.yearTo}–${meta.yearTo}`</span>;
+
+  <span class="k">return</span> <span class="k">`${meta.brand} ${meta.products} ${meta.componentType}${years} | Section: ${section}`</span>;
+}</code></pre>
+        </figure>
+        </details>
+        <figure class="code">
+          <figcaption>Začátek chunku po změně</figcaption>
+          <pre><code>Fox FLOAT SC AX, FLOAT SC, FLOAT, RHYTHM, FIT4, Grip, Grip2, E-Bike+ fork,
+model years 2021–2021 | Section: 2021 BATH OIL VOLUME CHART
+
+| 36mm   | Oil Location   | Application                    | …</code></pre>
+        </figure>
+        <p>
+          Hlavička jde do embeddingu spolu s&nbsp;textem. Otázka, ve které je „Fox“, „FIT4“ a&nbsp;„2021“, se
+          tak má v&nbsp;chunku čeho chytit.
+        </p>
+        <p class="gain">Výsledek: <b>8&nbsp;z&nbsp;12</b> otázek, o&nbsp;14&nbsp;% víc. Pozice se zlepšila o&nbsp;<b>61&nbsp;%</b>, nejvíc ze všech kroků.</p>
+
+        <h3>Krok 4: filtr podle ročníku</h3>
+        <p>
+          Hlavička pomohla, ale ročníky se ve výsledcích pořád míchaly. Pro embedding je rozdíl mezi „2021“
+          a&nbsp;„2018“ malý a&nbsp;zbytek tabulky je skoro stejný. Rok se tedy přestal hledat a&nbsp;začalo
+          se podle něj filtrovat. Agent předá ročník jako parametr a&nbsp;SQL vrátí jen chunky
+          z&nbsp;manuálů, které ten rok pokrývají. Manuál bez ročníku má rozsah 0–9999, takže projde vždy.
+        </p>
+        <details class="src">
+          <summary>Ukázat kód</summary>
+        <figure class="code">
+          <figcaption>manual-search.ts: stejné filtry pro vektory i fulltext</figcaption>
+          <pre><code>($2::text IS NULL OR c.metadata->>'brand' = $2)
+AND ($3::int IS NULL OR ((c.metadata->>'yearFrom')::int &lt;= $3
+                     AND (c.metadata->>'yearTo')::int >= $3))</code></pre>
+        </figure>
+        </details>
+        <p>
+          Jedna podmínka ve <code>WHERE</code> a&nbsp;největší skok v&nbsp;počtu nalezených stran. Na 47
+          otázkách navíc filtr zvedl i&nbsp;správnost odpovědí, z&nbsp;85&nbsp;% na 91&nbsp;%.
+        </p>
+        <p class="gain">Výsledek: <b>11&nbsp;z&nbsp;12</b> otázek, o&nbsp;<b>38&nbsp;%</b> víc. Pozice se zlepšila o&nbsp;22&nbsp;%.</p>
+
+        <h3>Krok 5: tabulky bez výplňových mezer</h3>
+        <p>
+          Tohle není vidět, dokud se člověk nepodívá přímo do chunků. Docling zarovnává buňky mezerami, aby
+          markdown vypadal hezky v&nbsp;editoru. Tabulka v&nbsp;ukázce výš má na šířku přes sto znaků
+          a&nbsp;velká část z&nbsp;nich jsou mezery. Do chunku o&nbsp;1&nbsp;500 znacích se pak vejde jen
+          pár řádků. Tabulka se rozpadne do několika chunků a&nbsp;hodnoty přijdou o&nbsp;záhlaví sloupců.
+        </p>
+        <p>
+          Tabulky se teď před dělením skládají znovu, bez výplně. Počet řádků zůstává stejný, aby pořád
+          seděla čísla stran z&nbsp;kroku 2.
+        </p>
+        <details class="src">
+          <summary>Ukázat kód</summary>
+        <figure class="code">
+          <figcaption>manuals-rag-chunk.ts</figcaption>
+          <pre><code><span class="k">const</span> row = (cells: string[]) =>
+  <span class="k">`| ${cells.map((cell) => cell.replace(/\|/g, '\\|')).join(' | ')} |`</span>;
+<span class="k">const</span> lines = [
+  row(table.header.map((cell) => cell.text)),
+  row(table.header.map(() => <span class="k">'---'</span>)),
+  ...table.rows.map((cells) => row(cells.map((cell) => cell.text))),
+];</code></pre>
+        </figure>
+        </details>
+        <figure class="code">
+          <figcaption>Stejná tabulka po úpravě</figcaption>
+          <pre><code>| 36mm | Oil Location | Application | Oil Type | Oil Volume |
+| --- | --- | --- | --- | --- |
+|  | Damper-Side | All 36mm FIT4 Damper-Side Bath | FOX 20wt. Gold | 15cc |
+|  | Bath | All 36mm Grip and Grip2 Damper-Side Bath | FOX 5wt. Teflon Infused | 40cc |</code></pre>
+        </figure>
+        <figure class="sz">
+          <div><span>Docling</span><i style="--v: 1"></i><b>4&nbsp;142</b></div>
+          <div class="is-best"><span>Bez mezer</span><i style="--v: 0.598"></i><b>2&nbsp;475</b></div>
+          <figcaption>Znaky v tabulkách tohoto manuálu, −40 %</figcaption>
+        </figure>
+        <p>
+          V&nbsp;tomhle manuálu se tabulky zkrátily ze 4&nbsp;142 na 2&nbsp;475 znaků, o&nbsp;40&nbsp;%. Víc
+          řádků tak zůstane pohromadě se záhlavím a&nbsp;z&nbsp;čísla je poznat, jestli je to moment, nebo
+          tlak. Správná strana teď častěji vychází úplně nahoře.
+        </p>
+        <p class="gain">Výsledek: pořád 11&nbsp;z&nbsp;12 otázek, pozice se zlepšila o&nbsp;dalších <b>17&nbsp;%</b>.</p>
+
+        <h3>Všech pět kroků vedle sebe</h3>
+        <table class="res tnum">
+          <thead>
+            <tr><th scope="col">Krok</th><th scope="col">hit@6</th><th scope="col">MRR</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">PDF → text</th><td><span class="bar-v"><i style="--v: .58"></i></span>0,58</td><td><span class="bar-v"><i style="--v: .25"></i></span>0,25</td></tr>
+            <tr><th scope="row">PDF → markdown (Docling)</th><td><span class="bar-v"><i style="--v: .58"></i></span>0,58</td><td><span class="bar-v"><i style="--v: .36"></i></span>0,36</td></tr>
+            <tr><th scope="row">+ kontextové chunky</th><td><span class="bar-v"><i style="--v: .67"></i></span>0,67</td><td><span class="bar-v"><i style="--v: .58"></i></span>0,58</td></tr>
+            <tr><th scope="row">+ filtr podle ročníku</th><td><span class="bar-v"><i style="--v: .92"></i></span>0,92</td><td><span class="bar-v"><i style="--v: .71"></i></span>0,71</td></tr>
+            <tr class="is-best"><th scope="row">+ tabulky bez výplňových mezer</th><td><span class="bar-v"><i style="--v: .92"></i></span>0,92</td><td><span class="bar-v"><i style="--v: .83"></i></span>0,83</td></tr>
+          </tbody>
+          <caption>12 otázek nad manuály Fox: 0,58 = 7 z 12, 0,92 = 11 z 12.</caption>
+        </table>
+        <p class="gain">Celkem: o&nbsp;<b>57&nbsp;%</b> víc otázek se správnou stranou (7 → 11&nbsp;z&nbsp;12) a&nbsp;<b>3,3×</b> lepší pozice.</p>
+        <p>
+          Dvanáct otázek je málo. Jedna jediná posune hit@6 o&nbsp;0,08. Výsledná verze proto běžela
+          i&nbsp;na 47 otázkách: <strong>hit@6 0,96, MRR 0,82</strong>. Drží to.
+        </p>
+
+        <h3>Produkce: fulltext, vektory, nebo obojí?</h3>
+        <p>
+          Prototyp běžel nad manuály jedné značky. V&nbsp;aplikaci je jich 1&nbsp;148 od šesti výrobců: Fox,
+          RockShox, SRAM, Shimano, DVO a&nbsp;DT Swiss. Proti sobě tu stály tři způsoby hledání, protože
+          v&nbsp;Postgresu je vedle vektorů po ruce i&nbsp;fulltext. Nový dataset má 33 otázek, na které
+          v&nbsp;manuálech je odpověď: tabulky, otázky v&nbsp;češtině, pár slov bez věty, otázky bez
+          ročníku.
+        </p>
+        <figure class="bars"><div class="bars__row"><span class="bars__n">fulltext</span><div class="bars__b"><p class="h"><i style="--v: 0.79"></i><b>0,79</b></p><p class="m"><i style="--v: 0.58"></i><b>0,58</b></p></div></div><div class="bars__row"><span class="bars__n">vektory</span><div class="bars__b"><p class="h"><i style="--v: 0.88"></i><b>0,88</b></p><p class="m"><i style="--v: 0.6"></i><b>0,60</b></p></div></div><div class="bars__row is-best"><span class="bars__n">kombinace</span><div class="bars__b"><p class="h"><i style="--v: 0.85"></i><b>0,85</b></p><p class="m"><i style="--v: 0.69"></i><b>0,69</b></p></div></div><figcaption><span class="key h"></span>hit@6 <span class="key m"></span>MRR · 33 otázek, manuály šesti značek</figcaption></figure>
+        <p>
+          Podle počtu nalezených stran vyhrály samotné vektory, o&nbsp;jednu otázku. V&nbsp;aplikaci přesto
+          běží kombinace, protože správnou stranu řadí výš. Fulltext chytá přesné termíny, které embedding
+          rozmaže: Nm, ml, kódy dílů, názvy tlumičů. Oba seznamy spojuje Reciprocal Rank Fusion. Není
+          u&nbsp;ní potřeba ladit váhy ani srovnávat skóre z&nbsp;různých hledání.
+        </p>
+        <details class="src">
+          <summary>Ukázat kód</summary>
+        <figure class="code">
+          <figcaption>manual-search.ts</figcaption>
+          <pre><code><span class="c">// Každé pořadí přičte chunku 1/(60 + pořadí), takže chunk nalezený oběma hledáními předběhne oba seznamy.</span>
+<span class="k">for</span> (<span class="k">const</span> ranking <span class="k">of</span> rankings) {
+  ranking.forEach((passage, index) => {
+    <span class="k">const</span> score = (fused.get(passage.id)?.score ?? 0) + 1 / (RRF_K + index + 1);
+    fused.set(passage.id, { ...(fused.get(passage.id) ?? passage), score });
+  });
+}</code></pre>
+        </figure>
+        </details>
+
+        <h2><span class="n">04</span>Slepé uličky a&nbsp;poučení</h2>
+        <p>
+          <strong>Indexování spadlo na katalozích.</strong> Mezi manuály byly i&nbsp;katalogy náhradních
+          dílů, jedna hustá tabulka za druhou. Dávka 512 chunků přetekla limit 300 tisíc tokenů na request.
+          Po zmenšení na 128 to prošlo.
+        </p>
+        <p>
+          <strong>Pak ty samé katalogy zaplavily výsledky.</strong> Tisíce chunků s&nbsp;čísly dílů
+          vytlačovaly skutečné manuály. Zkrátka se indexovala data, na která se nikdo neptá. Nakonec
+          katalogy z&nbsp;indexu zmizely úplně. Poučení: nejdřív si projít, co do indexu vůbec patří.
+        </p>
+        <p>
+          <strong>Filtr se nemá rád s&nbsp;HNSW indexem.</strong> Index najde čtyřicet nejbližších chunků
+          a&nbsp;teprve z&nbsp;nich filtr vyhodí ty ze špatné značky nebo ročníku. Může jich zbýt jen pár.
+          V&nbsp;pgvectoru na to je <code>hnsw.iterative_scan</code>: hledání pokračuje, dokud nemá dost
+          výsledků, které filtrem projdou.
+        </p>
+        <p>
+          <strong>Změnily se dvě věci najednou.</strong> V&nbsp;kroku 2 se vyměnil převod a&nbsp;zároveň se
+          prodloužily chunky. Pozice se zlepšila o&nbsp;44&nbsp;%, ale nejde říct, kolik z&nbsp;toho udělal
+          Docling a&nbsp;kolik chunking. Příště je lepší měřit každou změnu zvlášť.
+        </p>
+
+        <h2><span class="n">05</span>Výsledek a&nbsp;další kroky</h2>
+        <h3>Jak to funguje teď</h3>
+        <p>
+          Najít stranu nestačí, agent ji ještě musí správně přečíst. Druhý eval proto pouští agenta na 39
+          otázek a&nbsp;dává mu jediný nástroj, hledání v&nbsp;manuálech. Šest otázek je schválně bez
+          jednoznačné odpovědi: buď ji nemá žádný manuál, nebo záleží na modelu, který v&nbsp;otázce chybí.
+          Tam má agent říct, že údaj nenašel, nebo se doptat. Každou odpověď pak s&nbsp;referencí porovná LLM
+          judge.
+        </p>
+        <p class="gain">Správně odpověděl na <b>33&nbsp;z&nbsp;39</b> otázek (85&nbsp;%), manuál a&nbsp;stranu uvedl u&nbsp;32&nbsp;z&nbsp;39 (82&nbsp;%).</p>
+        <figure class="wf"><ol aria-label="33 z 39 odpovědí správně"><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="miss"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="miss"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="miss"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="miss"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li><li class="bad"></li><li class="miss"></li><li class="ok"></li><li class="ok"></li><li class="ok"></li></ol><figcaption><span class="key ok"></span>správně 33 <span class="key miss"></span>chybí údaj nebo dotaz 5 <span class="key bad"></span>špatný údaj 1</figcaption></figure>
+        <p>
+          Zajímavější než skóre jsou chyby. Je jich šest a&nbsp;špatný údaj byl jen v&nbsp;jedné:
+          u&nbsp;brzd Maven agent napsal jinou brzdovou kapalinu, než předepisuje manuál. Zbytek bylo
+          chování. Agent se správně doptal na model, ale neukázal hodnoty, které už našel. Nebo údaj nenašel
+          a&nbsp;neřekl to. Metriky vyhledávání tohle neukážou, proto se obojí měří zvlášť.
+        </p>
+        <p>
+          Tohle měření je z&nbsp;doby, kdy manuály obsluhoval agent na gpt-6-luna. Dnes je má na starosti
+          diagnostický agent na gpt-6.1-terra.
+        </p>
+
+        <h3>Co dál</h3>
+        <ul>
+          <li><strong>Reranker.</strong> Zatím chybí. Po hybridním hledání má přeřadit kandidáty cross-encoder, který čte otázku a&nbsp;chunk dohromady. Měření pak ukáže, jestli se správná strana posune ještě výš.</li>
+          <li><strong>Evaly v&nbsp;CI.</strong> Eval vyhledávání je levný a&nbsp;rychlý, takže může běžet na každém pull requestu a&nbsp;hlídat, že změna chunkingu nic nerozbila.</li>
+          <li><strong>Online evaly v&nbsp;Langfuse</strong> nad skutečnými dotazy z&nbsp;produkce. Ručně sestavený dataset nikdy nepokryje všechno, na co se lidi ptají.</li>
+        </ul>
+        <p>
+          RAG je v&nbsp;BikeChecku jen jeden nástroj, <code>search_manuals</code>, který volá agent
+          v&nbsp;LangGraph. Jak je poskládaný celý multiagentní systém kolem něj, rozebere příští článek.
+        </p>
+
+        <div class="post__end">
+          <a class="btn btn--acc" href="/#kontakt">Napište mi</a>
+          <a class="btn" href="/#projekty">BikeCheck a další projekty</a>
+          <a class="btn" href="/blog/">Všechny články</a>
+        </div>
+      </article>
+    </main>
+
+    <footer class="foot">
+      <span>© 2026 Jaroslav Lufinka</span>
+      <a href="#main">Nahoru ↑</a>
+    </footer>
+  </body>
+</html>
