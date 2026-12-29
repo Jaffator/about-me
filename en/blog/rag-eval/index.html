@@ -82,9 +82,8 @@
         <h1>RAG in practice: the nature of your data decides</h1>
         <p class="post__lead">
           Cut the PDFs into chunks, embed them, search by similarity. That's most RAG tutorials, and that's
-          how this project started too. On service manuals it found the right page for 7 of 12 questions.
-          The problem was in how the data was prepared, and in the fact that similarity alone can't tell
-          model years apart.
+          how this project started too. On service manuals it found the right page for 25 of 47 questions.
+          The problem was in how the data was prepared and in how similar it only appears to be.
         </p>
         <ul class="post__tags" aria-label="Topics">
           <li>RAG</li>
@@ -98,14 +97,14 @@
             <span class="h"><b></b>Found the right page <em>hit@6</em></span>
             <span class="m"><b></b>Position in the response <em>MRR</em></span>
           </div>
-          <svg viewBox="0 0 640 300" role="img" aria-label="Chart: the share of questions with the right page in the top 6 (hit@6) rose over five steps from 0.58 to 0.92; how high the right page ranks (MRR) rose from 0.25 to 0.83.">
+          <svg viewBox="0 0 640 300" role="img" aria-label="Chart: the share of questions with the right page in the top 6 (hit@6) rose over five steps from 0.53 to 1.00; how high the right page ranks (MRR) rose from 0.33 to 0.93.">
             <line class="ch__g" x1="56" x2="600" y1="236" y2="236"/><text class="ch__y" x="44" y="240">0</text><line class="ch__g" x1="56" x2="600" y1="136" y2="136"/><text class="ch__y" x="44" y="140">0.50</text><line class="ch__g" x1="56" x2="600" y1="36" y2="36"/><text class="ch__y" x="44" y="40">1</text>
-            <polyline class="ch__l m" pathLength="1" points="56,186.0 192,164.7 328,120.7 464,94.3 600,69.3"/>
-            <polyline class="ch__l h" pathLength="1" points="56,119.3 192,119.3 328,102.7 464,52.7 600,52.7"/>
-            <circle class="ch__d m" cx="56" cy="186.0" r="5"/><text class="ch__v m" x="56" y="210">0.25</text><circle class="ch__d m" cx="192" cy="164.7" r="5"/><text class="ch__v m" x="192" y="189">0.36</text><circle class="ch__d m" cx="328" cy="120.7" r="5"/><text class="ch__v m" x="328" y="145">0.58</text><circle class="ch__d m" cx="464" cy="94.3" r="5"/><text class="ch__v m" x="464" y="118">0.71</text><circle class="ch__d m" cx="600" cy="69.3" r="5"/><text class="ch__v m" x="600" y="93">0.83</text><circle class="ch__d h" cx="56" cy="119.3" r="5"/><text class="ch__v h" x="56" y="105">0.58</text><circle class="ch__d h" cx="192" cy="119.3" r="5"/><text class="ch__v h" x="192" y="105">0.58</text><circle class="ch__d h" cx="328" cy="102.7" r="5"/><text class="ch__v h" x="328" y="89">0.67</text><circle class="ch__d h" cx="464" cy="52.7" r="5"/><text class="ch__v h" x="464" y="39">0.92</text><circle class="ch__d h" cx="600" cy="52.7" r="5"/><text class="ch__v h" x="600" y="39">0.92</text>
+            <polyline class="ch__l m" pathLength="1" points="56,169.9 192,151.2 328,112.0 464,72.7 600,49.5"/>
+            <polyline class="ch__l h" pathLength="1" points="56,129.6 192,91.3 328,70.0 464,44.5 600,36.0"/>
+            <circle class="ch__d m" cx="56" cy="169.9" r="5"/><text class="ch__v m" x="56" y="194">0.33</text><circle class="ch__d m" cx="192" cy="151.2" r="5"/><text class="ch__v m" x="192" y="175">0.42</text><circle class="ch__d m" cx="328" cy="112.0" r="5"/><text class="ch__v m" x="328" y="136">0.62</text><circle class="ch__d m" cx="464" cy="72.7" r="5"/><text class="ch__v m" x="464" y="97">0.82</text><circle class="ch__d m" cx="600" cy="49.5" r="5"/><text class="ch__v m" x="600" y="73">0.93</text><circle class="ch__d h" cx="56" cy="129.6" r="5"/><text class="ch__v h" x="56" y="116">0.53</text><circle class="ch__d h" cx="192" cy="91.3" r="5"/><text class="ch__v h" x="192" y="77">0.72</text><circle class="ch__d h" cx="328" cy="70.0" r="5"/><text class="ch__v h" x="328" y="56">0.83</text><circle class="ch__d h" cx="464" cy="44.5" r="5"/><text class="ch__v h" x="464" y="31">0.96</text><circle class="ch__d h" cx="600" cy="36.0" r="5"/><text class="ch__v h" x="600" y="22">1.00</text>
             <text class="ch__x" x="56" y="270">PDF text</text><text class="ch__xn" x="56" y="288">1</text><text class="ch__x" x="192" y="270">Docling</text><text class="ch__xn" x="192" y="288">2</text><text class="ch__x" x="328" y="270">Header</text><text class="ch__xn" x="328" y="288">3</text><text class="ch__x" x="464" y="270">Year filter</text><text class="ch__xn" x="464" y="288">4</text><text class="ch__x" x="600" y="270">Tables</text><text class="ch__xn" x="600" y="288">5</text>
           </svg>
-          <figcaption>12 questions over Fox manuals. Right page for 7 of 12 at the start, 11 of 12 at the end.</figcaption>
+          <figcaption>47 questions over Fox manuals. Right page for 25 of 47 at the start, all 47 at the end.</figcaption>
         </figure>
 
         <h2><span class="n">01</span>Why this exists</h2>
@@ -130,7 +129,7 @@
           <li><strong>Postgres + pgvector</strong> as the vector database. The app already uses Postgres. That puts similarity, the model-year filter and full-text search in one place, in plain SQL.</li>
           <li><strong>LangChain and LangGraph</strong> in TypeScript. LangChain stores the chunks, the agents run in LangGraph, and manual search is one of their tools.</li>
           <li><strong>gpt-6-luna and gpt-6.1-terra</strong> as the LLMs. The cheaper Luna reads the start of each manual and lists its models and years. Terra costs ten times as much and answers the technical questions.</li>
-          <li><strong>LangSmith</strong> for evals. Every number in this article comes from it. The evals have since moved to Langfuse, which also holds the production traces and keeps the data in the EU.</li>
+          <li><strong>LangSmith</strong> for evals. The evals have since moved to Langfuse, which also holds the production traces and keeps the data in the EU.</li>
         </ul>
 
         <h2><span class="n">03</span>Building and tuning</h2>
@@ -143,7 +142,8 @@
         <p>
           First came a dataset of questions over Fox manuals, each with the right manual and page. Later it
           grew to 47 questions. Every version of the pipeline ran as an experiment in LangSmith, so they can
-          be seen side by side.
+          be seen side by side. In the end all five versions were measured again on the full dataset, and the
+          numbers in the steps below come from that run.
         </p>
         <dl class="defs">
           <div>
@@ -221,7 +221,7 @@ FOX 5wt. Teflon
 Infused
 40cc</code></pre>
         </figure>
-        <p class="gain">Starting point: the right page for <b>7 of 12</b> questions.</p>
+        <p class="gain">Starting point: the right page for <b>25 of 47</b> questions.</p>
 
         <h3>Step 2: PDF → Markdown (Docling)</h3>
         <p>
@@ -248,10 +248,10 @@ Infused
 |        | Bath           | All 36mm Grip and Grip2 Damper-Side Bath    | FOX 5wt. Teflon Infused | 40cc         |</code></pre>
         </figure>
         <p>
-          The number of pages found didn't move, they just ranked higher. The next steps wouldn't work without
-          this one, though: the header needs headings and the last step needs tables.
+          The biggest jump in pages found, nine more. And the next steps wouldn't work without this one: the
+          header needs headings and the last step needs tables.
         </p>
-        <p class="gain">Result: still 7 of 12 questions. Ranking improved by <b>44%</b>.</p>
+        <p class="gain">Result: <b>34 of 47</b> questions, <b>36%</b> more. Ranking improved by 28%.</p>
 
         <h3>Step 3: contextual chunks</h3>
         <p>
@@ -288,7 +288,7 @@ model years 2021–2021 | Section: 2021 BATH OIL VOLUME CHART
           The header gets embedded together with the text. A question with “Fox”, “FIT4” and “2021” in it now
           has something in the chunk to latch on to.
         </p>
-        <p class="gain">Result: <b>8 of 12</b> questions, 14% more. Ranking improved by <b>61%</b>, the most of any step.</p>
+        <p class="gain">Result: <b>39 of 47</b> questions, 15% more. Ranking improved by <b>46%</b>, the most of any step.</p>
 
         <h3>Step 4: model-year filter</h3>
         <p>
@@ -308,10 +308,10 @@ AND ($3::int IS NULL OR ((c.metadata->>'yearFrom')::int &lt;= $3
         </figure>
         </details>
         <p>
-          One condition in the <code>WHERE</code> clause, and the biggest jump in pages found. On the 47
-          questions the filter also raised answer correctness, from 85% to 91%.
+          One condition in the <code>WHERE</code> clause, and six more pages found. The filter also
+          raised answer correctness, from 85% to 91%.
         </p>
-        <p class="gain">Result: <b>11 of 12</b> questions, <b>38%</b> more. Ranking improved by 22%.</p>
+        <p class="gain">Result: <b>45 of 47</b> questions, 15% more. Ranking improved by <b>32%</b>.</p>
 
         <h3>Step 5: tables without padding</h3>
         <p>
@@ -354,7 +354,7 @@ AND ($3::int IS NULL OR ((c.metadata->>'yearFrom')::int &lt;= $3
           with their header, so it's clear whether a number is a torque or a pressure. The right page now
           lands at the very top more often.
         </p>
-        <p class="gain">Result: still 11 of 12 questions, ranking improved by another <b>17%</b>.</p>
+        <p class="gain">Result: <b>47 of 47</b> questions, ranking improved by another <b>14%</b>.</p>
 
         <h3>All five steps side by side</h3>
         <table class="res tnum">
@@ -362,18 +362,18 @@ AND ($3::int IS NULL OR ((c.metadata->>'yearFrom')::int &lt;= $3
             <tr><th scope="col">Step</th><th scope="col">hit@6</th><th scope="col">MRR</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">PDF → text</th><td><span class="bar-v"><i style="--v: .58"></i></span>0.58</td><td><span class="bar-v"><i style="--v: .25"></i></span>0.25</td></tr>
-            <tr><th scope="row">PDF → Markdown (Docling)</th><td><span class="bar-v"><i style="--v: .58"></i></span>0.58</td><td><span class="bar-v"><i style="--v: .36"></i></span>0.36</td></tr>
-            <tr><th scope="row">+ contextual chunks</th><td><span class="bar-v"><i style="--v: .67"></i></span>0.67</td><td><span class="bar-v"><i style="--v: .58"></i></span>0.58</td></tr>
-            <tr><th scope="row">+ model-year filter</th><td><span class="bar-v"><i style="--v: .92"></i></span>0.92</td><td><span class="bar-v"><i style="--v: .71"></i></span>0.71</td></tr>
-            <tr class="is-best"><th scope="row">+ tables without padding</th><td><span class="bar-v"><i style="--v: .92"></i></span>0.92</td><td><span class="bar-v"><i style="--v: .83"></i></span>0.83</td></tr>
+            <tr><th scope="row">PDF → text</th><td><span class="bar-v"><i style="--v: 0.53"></i></span>0.53</td><td><span class="bar-v"><i style="--v: 0.33"></i></span>0.33</td></tr>
+            <tr><th scope="row">PDF → Markdown (Docling)</th><td><span class="bar-v"><i style="--v: 0.72"></i></span>0.72</td><td><span class="bar-v"><i style="--v: 0.42"></i></span>0.42</td></tr>
+            <tr><th scope="row">+ contextual chunks</th><td><span class="bar-v"><i style="--v: 0.83"></i></span>0.83</td><td><span class="bar-v"><i style="--v: 0.62"></i></span>0.62</td></tr>
+            <tr><th scope="row">+ model-year filter</th><td><span class="bar-v"><i style="--v: 0.96"></i></span>0.96</td><td><span class="bar-v"><i style="--v: 0.82"></i></span>0.82</td></tr>
+            <tr class="is-best"><th scope="row">+ tables without padding</th><td><span class="bar-v"><i style="--v: 1.00"></i></span>1.00</td><td><span class="bar-v"><i style="--v: 0.93"></i></span>0.93</td></tr>
           </tbody>
-          <caption>12 questions over Fox manuals: 0.58 = 7 of 12, 0.92 = 11 of 12.</caption>
+          <caption>47 questions over Fox manuals: 0.53 = 25 of 47, 1.00 = 47 of 47.</caption>
         </table>
-        <p class="gain">Overall: <b>57%</b> more questions with the right page (7 → 11 of 12) and <b>3.3×</b> better ranking.</p>
+        <p class="gain">Overall: <b>88%</b> more questions with the right page (25 → 47 of 47) and <b>2.8×</b> better ranking.</p>
         <p>
-          Twelve questions isn't many. A single one moves hit@6 by 0.08. So the final version ran on 47
-          questions too: <strong>hit@6 0.96, MRR 0.82</strong>. It holds.
+          A full score doesn't mean the search never misses. It's 47 questions over seven manuals from one
+          brand, and the pipeline was tuned on some of them. With more brands it's no longer that clean.
         </p>
 
         <h3>Production: full-text, vectors, or both?</h3>
@@ -424,7 +424,7 @@ AND ($3::int IS NULL OR ((c.metadata->>'yearFrom')::int &lt;= $3
         </p>
         <p>
           <strong>Two things changed at once.</strong> In step 2 the conversion was swapped and the chunks
-          got longer at the same time. Ranking improved by 44%, but there's no telling how much of that was
+          got longer at the same time. Nine more pages were found, but there's no telling how much of that was
           Docling and how much the chunking. Next time, each change is better measured on its own.
         </p>
 
