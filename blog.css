@@ -128,10 +128,11 @@ strong { color: var(--fg); font-weight: 500; }
 .res td { width: 28%; font-family: var(--mono); font-size: 14px; color: var(--fg); white-space: nowrap; }
 .res .bar-v { display: inline-block; width: 56px; height: 4px; margin-right: 10px; vertical-align: middle; background: var(--n-a10); border-radius: 2px; overflow: hidden; }
 .res .bar-v i { display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--muted); }
+.res small, .bars small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
 .res tr.is-best th { color: var(--fg); }
 .res tr.is-best .bar-v i { background: var(--accent); }
 .res caption { caption-side: bottom; padding-top: 10px; text-align: left; font-size: 13px; color: var(--dim); }
-@media (max-width: 520px) { .res .bar-v { display: none; } .res td { width: auto; } }
+@media (max-width: 520px) { .res .bar-v { display: none; } .res td { width: auto; } .res small { display: block; margin: 2px 0 0; } }
 
 /* definice metrik */
 .defs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 24px; }
@@ -213,8 +214,9 @@ figcaption { font-size: 13px; color: var(--dim); }
 .bars__n { color: var(--muted); }
 .bars__row.is-best .bars__n { color: var(--fg); font-weight: 500; }
 .bars__b p { display: flex; align-items: center; gap: 10px; margin: 3px 0; }
-.bars__b i { display: block; height: 12px; width: calc(var(--v) * (100% - 52px)); border-radius: 3px; }
-.bars__b b { font: 500 13px var(--mono); color: var(--fg); }
+.bars__b i { display: block; height: 12px; flex: none; width: calc(var(--v) * (100% - 124px)); border-radius: 3px; }
+.bars__b b { font: 500 13px var(--mono); color: var(--fg); white-space: nowrap; }
+@media (max-width: 560px) { .bars__row { grid-template-columns: 1fr; gap: 4px; } }
 .bars .h i { background: var(--accent); }
 .bars .m i { background: #8a8a90; }
 .bars__row:not(.is-best) .h i { background: hsl(var(--h) 78% 66% / .45); }
