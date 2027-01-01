@@ -27,7 +27,8 @@
         ["pgvector, HNSW", "tsvector, GIN", "cosine"]],
     ];
 
-    // vývoj vyhledávání: pořadí správného úryvku u 12 otázek v pěti verzích (0 = nenalezen do 10. místa)
+    // vývoj vyhledávání: hit@6 a MRR ze všech 47 otázek, stejné měření jako v článku /blog/rag-eval/.
+    // RANKS je ukázka 12 z nich: pořadí správného úryvku v pěti verzích (0 = nenalezen do 10. místa)
     const VERS = L(
       [["Text z&nbsp;PDF", "chunk 1&nbsp;000 znaků"], ["Markdown", "Docling, chunk 1&nbsp;500"], ["Hlavička", "model, ročník, sekce v&nbsp;chunku"], ["Filtr ročníku", "hledá jen správný rok"], ["Tabulky", "bez výplňových mezer"]],
       [["PDF text", "1,000-character chunks"], ["Markdown", "Docling, 1,500 chunks"], ["Header", "model, year, section in chunk"], ["Year filter", "searches the right year only"], ["Tables", "padding spaces removed"]],
@@ -36,18 +37,17 @@
       [L("Odskok při 106 psi, 2019", "Rebound at 106 psi, 2019"), 0, 0, 0, 6, 1],
       [L("Tlak pro 60 kg, 2019", "Pressure for 60 kg, 2019"), 0, 0, 9, 2, 2],
       [L("Komprese Grip X, 2026", "Grip X compression, 2026"), 0, 1, 1, 1, 1],
-      [L("Max. tlak 36 FLOAT, 2016", "Max pressure 36 FLOAT, 2016"), 5, 0, 7, 3, 1],
+      [L("Max. tlak 36 FLOAT, 2016", "Max pressure 36 FLOAT, 2016"), 4, 0, 7, 3, 1],
       [L("Uchycení brzdy, 2027", "Brake mount, 2027"), 3, 9, 1, 1, 1],
-      [L("HSC a LSC pro GRIP2, 2019", "HSC and LSC for GRIP2, 2019"), 0, 0, 0, 0, 0],
-      ["LSC 36 Performance, 2018", 5, 2, 3, 1, 1],
+      [L("HSC a LSC pro GRIP2, 2019", "HSC and LSC for GRIP2, 2019"), 3, 4, 1, 1, 1],
+      ["LSC 36 Performance, 2018", 6, 2, 3, 1, 1],
       [L("Uchycení brzdy, 2016", "Brake mount, 2016"), 1, 3, 3, 2, 1],
       [L("Moment pinch boltu, 2027", "Pinch bolt torque, 2027"), 2, 3, 1, 1, 1],
       [L("Sag na 36mm vidlici", "Sag on a 36 mm fork"), 2, 1, 1, 1, 1],
-      [L("Komprese Grip X, 2027", "Grip X compression, 2027"), 6, 2, 1, 1, 1],
-      [L("Kliky LSC, 2016", "LSC clicks, 2016"), 10, 2, 1, 1, 2],
+      [L("Komprese Grip X, 2027", "Grip X compression, 2027"), 5, 2, 1, 1, 1],
+      [L("Kliky LSC, 2016", "LSC clicks, 2016"), 8, 2, 1, 1, 2],
     ];
-    const HIT = VERS.map((_, v) => RANKS.filter((r) => r[v + 1] && r[v + 1] <= 6).length / RANKS.length);
-    const MRR = VERS.map((_, v) => RANKS.reduce((a, r) => a + (r[v + 1] ? 1 / r[v + 1] : 0), 0) / RANKS.length);
+    const HIT = [25, 34, 39, 45, 47].map((n) => n / 47), MRR = [0.331, 0.424, 0.62, 0.817, 0.933];
     const X = (i) => 10 + i * 20, pts = (d) => d.map((y, i) => `${X(i)},${100 - y * 100}`).join(" ");
     const dots = ([c, d]) => d.map((y, i) => {
       const at = `style="left: ${X(i)}%; bottom: ${y * 100}%"`, edge = i === 0 ? "start" : i === d.length - 1 ? "end" : "";
@@ -63,9 +63,9 @@
         <ol class="lc__l">${VERS.map(([n, d]) => `<li><b>${n}</b>${d}</li>`).join("")}</ol></figure>`;
     const cell = (r) => `<td class="${r === 1 ? "r1" : r && r <= 3 ? "r2" : r && r <= 6 ? "r3" : "r0"}">${r || "–"}</td>`;
     const matrix = `<div class="rk" tabindex="0" role="region" aria-label="${L("Pořadí správného úryvku podle otázky a verze", "Rank of the correct passage by question and version")}"><table>
-        <thead><tr><th scope="col">${L("Pořadí správného úryvku", "Rank of the correct passage")}</th>${VERS.map(([n]) => `<th scope="col">${n}</th>`).join("")}</tr></thead>
+        <thead><tr><th scope="col">${L("Pořadí správného úryvku, 12&nbsp;ze&nbsp;47&nbsp;otázek", "Rank of the correct passage, 12&nbsp;of&nbsp;47&nbsp;questions")}</th>${VERS.map(([n]) => `<th scope="col">${n}</th>`).join("")}</tr></thead>
         <tbody>${RANKS.map(([q, ...r]) => `<tr><th scope="row">${q}</th>${r.map(cell).join("")}</tr>`).join("")}</tbody>
-        <tfoot>${[["hit@6", HIT], ["MRR", MRR]].map(([n, d]) => `<tr><th scope="row">${n}</th>${d.map((y) => `<td>${num(y, 2)}</td>`).join("")}</tr>`).join("")}</tfoot></table></div>`;
+        <tfoot>${[[L("hit@6, všech 47", "hit@6, all 47"), HIT], [L("MRR, všech 47", "MRR, all 47"), MRR]].map(([n, d]) => `<tr><th scope="row">${n}</th>${d.map((y) => `<td>${num(y, 2)}</td>`).join("")}</tr>`).join("")}</tfoot></table></div>`;
 
     // výběr modelu: 39 otázek nad manuály, běh 19. 12. 2026 (1 = správná odpověď, pořadí otázek je u obou stejné)
     const MODELS = [
@@ -105,7 +105,7 @@
       [L("Evaluace", "Evaluation"), L("Evaluace vyhledávání", "Retrieval evaluation"), `
         <div class="im">${chart}${matrix}</div>
         <dl class="fx">
-          <div><dt>${L("Větší sada, 47&nbsp;otázek", "Larger set, 47&nbsp;questions")}</dt><dd>hit@6 <b>${num(0.96, 2)}</b>, MRR <b>${num(0.82, 2)}</b></dd></div>
+          <div><dt>${L("Správná strana v&nbsp;top&nbsp;6", "Right page in the top&nbsp;6")}</dt><dd>25 → <b>47</b> ${L("ze", "of")} 47</dd></div>
           <div><dt>${L("Správné odpovědi s&nbsp;filtrem ročníku", "Correct answers with the year filter")}</dt><dd>40 → <b>43</b> ${L("ze", "of")} 47</dd></div>
           <div><dt>${L("Produkce, 33&nbsp;otázek, více značek", "Production, 33&nbsp;questions, several brands")}</dt><dd>hit@6 <b>${num(0.85, 2)}</b>, MRR <b>${num(0.69, 2)}</b></dd></div>
           <div><dt>${L("Správné odpovědi v&nbsp;produkci", "Correct answers in production")}</dt><dd><b>33</b> ${L("z", "of")}&nbsp;39</dd></div>
