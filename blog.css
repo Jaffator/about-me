@@ -72,13 +72,18 @@ strong { color: var(--fg); font-weight: 500; }
 .post__tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 48px; padding: 0; list-style: none; }
 .post__tags li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; font: 400 12px var(--mono); color: var(--muted); }
 
+/* tučné jsou jen nadpisy; zvýraznění v textu se liší pouze barvou, aby s nimi nesplývalo */
 .post h2 {
-  margin: 88px 0 16px; color: var(--fg); font-weight: 600;
-  font-size: 32px; line-height: 1.2; letter-spacing: -.02em;
+  margin: 112px 0 24px; padding-top: 32px; border-top: 1px solid var(--line);
+  color: #fff; font-weight: 600; font-size: clamp(30px, 4.4vw, 40px); line-height: 1.15; letter-spacing: -.028em;
 }
-.post h2 .n { display: block; margin-bottom: 6px; font: 500 13px var(--mono); color: var(--accent); letter-spacing: .04em; }
-.post h3 { margin: 48px 0 12px; color: var(--fg); font-weight: 600; font-size: 21px; line-height: 1.3; letter-spacing: -.01em; }
-.post h2 + h3 { margin-top: 24px; }
+.post h2 .n { display: block; margin-bottom: 12px; font: 500 14px var(--mono); color: var(--accent); letter-spacing: .04em; }
+.post h3 { margin: 72px 0 14px; color: #fff; font-weight: 600; font-size: clamp(21px, 2.6vw, 25px); line-height: 1.3; letter-spacing: -.018em; }
+.post h2 + h3 { margin-top: 32px; }
+.post > p, .post > ul, .post > ol { color: #aeaeb2; }
+.post > .post__meta { color: var(--dim); }
+.post > .post__lead { color: #c4c4c0; }
+.post > p strong, .post > ul strong, .post > ol strong { font-weight: 400; }
 @media (min-width: 901px) { .post > p, .post > ul, .post > ol { font-size: 18px; } .post > .post__lead { font-size: 21px; } .post > .post__meta { font-size: 13px; } .post > .note { font-size: 14px; } .post > .post__tags { font-size: 12px; } }
 .post p, .post ul, .post ol { margin: 0 0 18px; }
 .post li { margin-bottom: 6px; }
@@ -112,8 +117,8 @@ strong { color: var(--fg); font-weight: 500; }
 @media (max-width: 720px) { .ba { grid-template-columns: 1fr; } }
 
 /* výsledek kroku: jedna věta */
-.gain { margin: 4px 0 24px; color: var(--fg); }
-.gain b { color: var(--accent); font-weight: 500; }
+.gain { margin: 4px 0 24px; }
+.gain b { color: var(--accent); font-weight: 400; }
 
 /* tabulka výsledků s proužky */
 .res { width: 100%; margin: 20px 0 12px; border-collapse: collapse; font-size: 15px; }
@@ -240,7 +245,7 @@ figcaption { font-size: 13px; color: var(--dim); }
 .list li { margin: 0; border-bottom: 1px solid var(--line); }
 .list a { display: block; padding: 28px 0; text-decoration: none; }
 .list time { font: 400 13px var(--mono); color: var(--dim); }
-.list h2 { margin: 6px 0 8px; font-size: 24px; transition: color .2s; }
+.list h2 { margin: 6px 0 8px; padding: 0; border: 0; font-size: 24px; transition: color .2s; }
 .list p { margin: 0; }
 .list a:hover h2 { color: var(--accent); }
 
